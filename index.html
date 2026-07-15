@@ -1,0 +1,2281 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Asuntos CNLE</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<style>
+  *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+  :root{
+    --bg:#fff;--bg2:#f5f5f3;--bg3:#ededea;
+    --text:#1a1a18;--text2:#5a5a56;--text3:#9a9a94;
+    --border:rgba(0,0,0,.1);--border2:rgba(0,0,0,.18);
+    --blue-bg:#e6f1fb;--blue-text:#185fa5;--blue-border:#b5d4f4;
+    --red-bg:#fcebeb;--red-text:#a32d2d;--red-border:#f7c1c1;
+    --amber-bg:#faeeda;--amber-text:#854f0b;--amber-border:#fac775;
+    --green-bg:#eaf3de;--green-text:#3b6d11;--green-border:#c0dd97;
+    --gray-bg:#f1efe8;--gray-text:#5f5e5a;--gray-border:#d3d1c7;
+    --purple-bg:#f0eafb;--purple-text:#6b30b8;--purple-border:#d4b8f5;
+    --radius:8px;--radius-lg:12px;
+    --font:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif
+  }
+  @media(prefers-color-scheme:dark){:root{
+    --bg:#1c1c1a;--bg2:#252523;--bg3:#2e2e2b;
+    --text:#f0efea;--text2:#a8a8a0;--text3:#6a6a62;
+    --border:rgba(255,255,255,.1);--border2:rgba(255,255,255,.18);
+    --blue-bg:#0c2d4a;--blue-text:#85b7eb;--blue-border:#185fa5;
+    --red-bg:#3d1414;--red-text:#f09595;--red-border:#a32d2d;
+    --amber-bg:#3d2205;--amber-text:#fac775;--amber-border:#854f0b;
+    --green-bg:#1a2e08;--green-text:#97c459;--green-border:#3b6d11;
+    --gray-bg:#2a2a27;--gray-text:#a8a8a0;--gray-border:#444441;
+    --purple-bg:#2a1a42;--purple-text:#c49ef7;--purple-border:#6b30b8
+  }}
+  body{font-family:var(--font);background:var(--bg3);color:var(--text);min-height:100vh;padding:1.5rem 1rem}
+  .container{max-width:900px;margin:0 auto}
+
+  /* ── LOGIN ── */
+  #login-screen{display:flex;align-items:center;justify-content:center;min-height:80vh}
+  .login-box{background:var(--bg);border:0.5px solid var(--border2);border-radius:var(--radius-lg);padding:2rem;width:100%;max-width:340px;text-align:center}
+  .login-box h2{font-size:18px;font-weight:500;margin-bottom:.5rem;display:flex;align-items:center;justify-content:center;gap:8px}
+  .login-box p{font-size:13px;color:var(--text2);margin-bottom:1.5rem}
+  .login-box input{width:100%;padding:9px 12px;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);font-family:var(--font);font-size:14px;margin-bottom:.75rem;text-align:center;letter-spacing:.1em}
+  .login-box input:focus{outline:none;border-color:var(--blue-border)}
+  .login-btn{width:100%;padding:9px;border-radius:var(--radius);border:0.5px solid var(--blue-border);background:var(--blue-bg);color:var(--blue-text);font-size:14px;font-weight:500;cursor:pointer;font-family:var(--font)}
+  .login-btn:hover{opacity:.8}
+  .login-err{font-size:12px;color:var(--red-text);margin-top:.5rem;min-height:18px}
+  #app-screen{display:none}
+
+  /* ── APP ── */
+  .top-bar{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.5rem;flex-wrap:wrap;gap:8px}
+  h1{font-size:20px;font-weight:500;display:flex;align-items:center;gap:8px}
+  .top-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+  .date-badge{font-size:12px;color:var(--text2);background:var(--bg2);padding:5px 12px;border-radius:var(--radius);border:0.5px solid var(--border)}
+  .add-btn{font-size:13px;padding:6px 14px;border-radius:var(--radius);border:0.5px solid var(--blue-border);background:var(--blue-bg);color:var(--blue-text);cursor:pointer;font-family:var(--font);display:flex;align-items:center;gap:5px;transition:opacity .15s}
+  .add-btn:hover{opacity:.8}
+  .logout-btn{font-size:12px;padding:5px 10px;border-radius:var(--radius);border:0.5px solid var(--border2);background:transparent;color:var(--text3);cursor:pointer;font-family:var(--font)}
+  .logout-btn:hover{background:var(--bg2);color:var(--text2)}
+  .summary-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-bottom:1.25rem}
+  @media(max-width:600px){.summary-grid{grid-template-columns:repeat(3,1fr)}}
+  @media(max-width:400px){.summary-grid{grid-template-columns:repeat(2,1fr)}}
+  .stat-card{background:var(--bg2);border-radius:var(--radius);padding:10px 14px}
+  .stat-label{font-size:11px;color:var(--text2);margin-bottom:4px;line-height:1.3}
+  .stat-num{font-size:24px;font-weight:500}
+  .stat-num.urgent{color:var(--red-text)}.stat-num.pending{color:var(--amber-text)}
+  .stat-num.active{color:var(--blue-text)}.stat-num.other{color:var(--purple-text)}.stat-num.total{color:var(--text)}
+  .stat-num.n-red{color:var(--red-text)}.stat-num.n-amber{color:var(--amber-text)}
+  .stat-num.n-blue{color:var(--blue-text)}.stat-num.n-green{color:var(--green-text)}
+  .stat-num.n-purple{color:var(--purple-text)}.stat-num.n-gray{color:var(--gray-text)}
+  .prog-label{font-size:11px;color:var(--text3);margin-bottom:4px}
+  .progress-bar{height:4px;background:var(--bg3);border-radius:2px;margin-bottom:.75rem;overflow:hidden;border:0.5px solid var(--border)}
+  .progress-fill{height:100%;background:var(--green-text);border-radius:2px;transition:width .3s}
+  .toolbar{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:1rem;flex-wrap:wrap;gap:8px}
+  .filters{display:flex;gap:6px;flex-wrap:wrap}
+  .filter-btn{font-size:12px;padding:5px 12px;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--bg);color:var(--text2);cursor:pointer;transition:all .15s;font-family:var(--font)}
+  .filter-btn:hover{background:var(--bg2)}
+  .filter-btn.active{background:var(--blue-bg);color:var(--blue-text);border-color:var(--blue-border)}
+  .reset-btn{font-size:11px;padding:5px 10px;border-radius:var(--radius);border:0.5px solid var(--border2);background:transparent;color:var(--text3);cursor:pointer;font-family:var(--font);white-space:nowrap;flex-shrink:0}
+  .reset-btn:hover{color:var(--text2);background:var(--bg2)}
+  .section-title{font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.06em;margin:1.25rem 0 .5rem}
+  .case-row{display:grid;grid-template-columns:20px 1fr auto auto 20px 20px auto;gap:8px;align-items:center;padding:9px 12px;border-radius:var(--radius);border:0.5px solid var(--border);background:var(--bg);margin-bottom:5px;transition:background .1s}
+  .case-row:hover{background:var(--bg2)}
+  .case-row.checked{opacity:.42}
+  @media(max-width:600px){.case-row{grid-template-columns:20px 1fr auto 20px auto}.case-obs{display:none}}
+  .case-check{width:16px;height:16px;border-radius:4px;border:1.5px solid var(--border2);display:flex;align-items:center;justify-content:center;flex-shrink:0;cursor:pointer;transition:all .15s}
+  .case-check.done{background:var(--green-bg);border-color:var(--green-border)}
+  .check-icon{display:none;color:var(--green-text);font-size:12px}
+  .case-check.done .check-icon{display:block}
+  .case-info{min-width:0;cursor:pointer}
+  .case-exp{font-size:11px;color:var(--blue-text);font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .case-name{font-size:13px;color:var(--text);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .case-circuit{font-size:11px;color:var(--text3);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .status-badge{font-size:11px;padding:3px 9px;border-radius:var(--radius);white-space:nowrap;border:0.5px solid transparent;cursor:default;flex-shrink:0}
+  .s-red{background:var(--red-bg);color:var(--red-text);border-color:var(--red-border)}
+  .s-amber{background:var(--amber-bg);color:var(--amber-text);border-color:var(--amber-border)}
+  .s-blue{background:var(--blue-bg);color:var(--blue-text);border-color:var(--blue-border)}
+  .s-gray{background:var(--gray-bg);color:var(--gray-text);border-color:var(--gray-border)}
+  .s-green{background:var(--green-bg);color:var(--green-text);border-color:var(--green-border)}
+  .s-purple{background:var(--purple-bg);color:var(--purple-text);border-color:var(--purple-border)}
+  .cat-manage-btn{padding:5px 10px !important}
+  .case-obs{font-size:11px;color:var(--text3);text-align:right;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:140px}
+  .ext-link{color:var(--text3);text-decoration:none;font-size:15px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+  .ext-link:hover{color:var(--text)}
+  .carpeta-link{color:var(--green-text);text-decoration:none;font-size:15px;flex-shrink:0;display:flex;align-items:center;justify-content:center}
+  .carpeta-link:hover{opacity:.7}
+  .row-actions{display:flex;align-items:center;gap:2px}
+  .case-row .edit-btn,.case-row .del-btn{opacity:0;transition:opacity .15s}
+  .case-row:hover .edit-btn,.case-row:hover .del-btn{opacity:1}
+  .del-btn,.edit-btn{color:var(--text3);font-size:15px;flex-shrink:0;display:flex;align-items:center;justify-content:center;background:none;border:none;cursor:pointer;transition:color .15s;padding:3px;font-family:var(--font)}
+  .del-btn:hover{color:var(--red-text)}.edit-btn:hover{color:var(--blue-text)}
+  .empty-msg{font-size:13px;color:var(--text3);text-align:center;padding:3rem 0}
+  .loading-msg{font-size:13px;color:var(--text3);text-align:center;padding:2rem 0}
+  .sync-dot{width:7px;height:7px;border-radius:50%;background:var(--green-text);display:inline-block;margin-left:6px;vertical-align:middle}
+  .sync-dot.syncing{background:var(--amber-text);animation:pulse 1s infinite}
+  .sync-dot.error{background:var(--red-text)}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.3}}
+
+  /* ── Modal ── */
+  .overlay{position:fixed;inset:0;background:rgba(0,0,0,.38);display:flex;align-items:center;justify-content:center;z-index:100;padding:1rem;overflow-y:auto}
+  .overlay.hidden{display:none}
+  .modal{background:var(--bg);border-radius:var(--radius-lg);border:0.5px solid var(--border2);padding:1.5rem;width:100%;max-width:490px}
+  .modal h2{font-size:16px;font-weight:500;margin-bottom:1.25rem;display:flex;align-items:center;gap:8px}
+  .field{margin-bottom:1rem}
+  .field label{display:block;font-size:12px;color:var(--text2);margin-bottom:5px}
+  .field input,.field select,.field textarea{width:100%;padding:7px 10px;border-radius:var(--radius);border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);font-family:var(--font);font-size:13px}
+  .field input:focus,.field select:focus,.field textarea:focus{outline:none;border-color:var(--blue-border)}
+  .field textarea{resize:vertical;min-height:55px}
+  .otro-field{margin-top:.5rem}
+  .otro-field.hidden{display:none}
+  .modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:1.25rem}
+  .btn-cancel{font-size:13px;padding:7px 16px;border-radius:var(--radius);border:0.5px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;font-family:var(--font)}
+  .btn-cancel:hover{background:var(--bg2)}
+  .btn-save{font-size:13px;padding:7px 16px;border-radius:var(--radius);border:0.5px solid var(--blue-border);background:var(--blue-bg);color:var(--blue-text);cursor:pointer;font-family:var(--font);font-weight:500}
+  .btn-save:hover{opacity:.8}
+  /* Confirm */
+  .confirm-overlay{position:fixed;inset:0;background:rgba(0,0,0,.38);display:flex;align-items:center;justify-content:center;z-index:200;padding:1rem}
+  .confirm-overlay.hidden{display:none}
+  .confirm-box{background:var(--bg);border-radius:var(--radius-lg);border:0.5px solid var(--border2);padding:1.25rem 1.5rem;width:100%;max-width:360px}
+  .confirm-box p{font-size:14px;color:var(--text);margin-bottom:1rem;line-height:1.5}
+  .confirm-box strong{color:var(--red-text)}
+  .confirm-actions{display:flex;gap:8px;justify-content:flex-end}
+  .btn-delete{font-size:13px;padding:7px 16px;border-radius:var(--radius);border:0.5px solid var(--red-border);background:var(--red-bg);color:var(--red-text);cursor:pointer;font-family:var(--font);font-weight:500}
+  .btn-delete:hover{opacity:.8}
+
+  /* ── Panel expandible ── */
+  .case-wrap{margin-bottom:5px}
+  .case-row{margin-bottom:0}
+  .case-panel{display:none;border:0.5px solid var(--border);border-top:none;border-radius:0 0 var(--radius) var(--radius);background:var(--bg);padding:10px 14px;gap:10px;flex-direction:column}
+  .case-panel.open{display:flex}
+  .panel-row{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+  .panel-section{flex:1;min-width:200px}
+  .panel-label{font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px;display:flex;align-items:center;gap:5px}
+  .panel-text{font-size:12px;color:var(--text2);line-height:1.55;white-space:pre-wrap;word-break:break-word}
+  .panel-empty{font-size:12px;color:var(--text3);font-style:italic}
+  .expand-btn{color:var(--text3);font-size:14px;display:flex;align-items:center;justify-content:center;background:none;border:none;cursor:pointer;padding:3px;transition:color .15s;flex-shrink:0}
+  .expand-btn:hover{color:var(--blue-text)}
+  .case-row.expanded{border-radius:var(--radius) var(--radius) 0 0}
+
+  /* Operadores y Resumen */
+  .operadores-text{font-size:12px;color:var(--text2);line-height:1.6;white-space:pre-wrap;word-break:break-word;padding:6px 10px;background:var(--bg2);border-radius:var(--radius);border:0.5px solid var(--border)}
+  .resumen-label{user-select:none;transition:color .15s}
+  .resumen-label:hover{color:var(--blue-text)}
+  .resumen-label strong{font-size:12px;font-weight:700;letter-spacing:.01em}
+  .resumen-chevron{font-size:12px;transition:transform .2s;display:inline-block}
+  .resumen-body{margin-top:6px}
+  .resumen-body.hidden{display:none}
+  .resumen-body .panel-text{padding:6px 10px;background:var(--amber-bg);border:0.5px solid var(--amber-border);border-radius:var(--radius);color:var(--text)}
+
+  /* ── MONITOREO ── */
+  .mon-btn{font-size:13px;padding:6px 14px;border-radius:var(--radius);border:0.5px solid var(--amber-border);background:var(--amber-bg);color:var(--amber-text);cursor:pointer;font-family:var(--font);display:flex;align-items:center;gap:5px;transition:opacity .15s}
+  .mon-btn:hover{opacity:.8}
+  .task-btn{font-size:13px;padding:6px 14px;border-radius:var(--radius);border:0.5px solid var(--blue-border);background:var(--blue-bg);color:var(--blue-text);cursor:pointer;font-family:var(--font);display:flex;align-items:center;gap:5px;transition:opacity .15s}
+  .task-btn:hover{opacity:.8}
+  /* ── TASK TRACKER ── */
+  .task-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:2rem 1rem;overflow-y:auto}
+  .task-overlay.hidden{display:none}
+  .task-modal{background:var(--bg);border-radius:var(--radius-lg);border:0.5px solid var(--border2);width:100%;max-width:1000px;padding:1.75rem;position:relative}
+  .task-modal h2{font-size:17px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .task-sub{font-size:12px;color:var(--text3);margin-bottom:1.25rem}
+  .task-add-row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;background:var(--bg2);padding:14px;border-radius:var(--radius);border:0.5px solid var(--border);margin-bottom:1.5rem}
+  .task-add-field{display:flex;flex-direction:column;gap:4px}
+  .task-add-field label{font-size:11px;color:var(--text2);font-weight:500}
+  .task-add-field input,.task-add-field select{padding:6px 10px;border-radius:6px;border:0.5px solid var(--border2);background:var(--bg);color:var(--text);font-family:var(--font);font-size:13px}
+  .task-add-field input:focus,.task-add-field select:focus{outline:none;border-color:var(--blue-border)}
+  .task-add-btn{padding:7px 16px;border-radius:var(--radius);border:0.5px solid var(--blue-border);background:var(--blue-bg);color:var(--blue-text);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font);height:34px}
+  .task-add-btn:hover{opacity:.8}
+  .worker-group{margin-bottom:1.5rem;border:0.5px solid var(--border);border-radius:var(--radius);overflow:hidden}
+  .worker-header{background:var(--bg2);padding:10px 14px;font-size:14px;font-weight:600;display:flex;align-items:center;gap:8px;color:var(--text)}
+  .worker-header .worker-count{font-size:11px;font-weight:500;color:var(--text3);background:var(--bg3);padding:2px 10px;border-radius:20px;margin-left:auto}
+  .task-row{display:grid;grid-template-columns:1fr 130px 130px 130px 130px 30px;gap:10px;align-items:center;padding:10px 14px;border-top:0.5px solid var(--border);font-size:13px}
+  .task-row-head{background:var(--bg2);font-size:11px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.03em}
+  .task-desc{color:var(--text);word-break:break-word}
+  .task-desc-top{display:flex;align-items:flex-start;gap:8px}
+  .task-desc-text{flex:1;min-width:0}
+  .task-arrows{display:flex;flex-direction:column;gap:1px;flex-shrink:0;padding-top:1px}
+  .task-arrow{background:none;border:none;color:var(--text3);cursor:pointer;font-size:8px;line-height:1;padding:1px 3px;font-family:var(--font)}
+  .task-arrow:hover:not(:disabled){color:var(--blue-text)}
+  .task-arrow:disabled{opacity:.2;cursor:not-allowed}
+  .task-asunto{font-size:11px;color:var(--text3);margin-top:2px}
+  .task-date{font-size:12px;color:var(--text2)}
+  .task-status-badge{padding:3px 8px;border-radius:20px;font-size:11px;font-weight:600;text-align:center;cursor:pointer;border:0.5px solid transparent}
+  .ts-incompleto{background:var(--red-bg);color:var(--red-text);border-color:var(--red-border)}
+  .ts-revision{background:var(--amber-bg);color:var(--amber-text);border-color:var(--amber-border)}
+  .ts-completado{background:var(--green-bg);color:var(--green-text);border-color:var(--green-border)}
+  .ts-espera{background:var(--gray-bg);color:var(--gray-text);border-color:var(--gray-border)}
+  .task-status-select{padding:3px 6px;border-radius:6px;border:0.5px solid var(--border2);background:var(--bg);color:var(--text);font-family:var(--font);font-size:11px;cursor:pointer}
+  .task-del{color:var(--text3);background:none;border:none;cursor:pointer;font-size:15px;padding:2px}
+  .task-del:hover{color:var(--red-text)}
+  .task-notes-btn{background:none;border:0.5px solid var(--border2);border-radius:6px;color:var(--text2);cursor:pointer;font-size:11px;padding:3px 8px;font-family:var(--font);display:inline-flex;align-items:center;gap:4px;margin-top:4px}
+  .task-notes-btn:hover{background:var(--bg2);color:var(--text)}
+  .task-notes-btn.has-notes{border-color:var(--blue-border);color:var(--blue-text);background:var(--blue-bg)}
+  .task-notes-panel{grid-column:1/-1;padding:10px 12px;margin-top:6px;background:var(--bg2);border-radius:var(--radius);border:0.5px solid var(--border);display:none}
+  .task-notes-panel.open{display:block}
+  .task-notes-panel textarea{width:100%;padding:8px 10px;border-radius:6px;border:0.5px solid var(--border2);background:var(--bg);color:var(--text);font-family:var(--font);font-size:13px;resize:vertical;min-height:70px}
+  .task-notes-panel textarea:focus{outline:none;border-color:var(--blue-border)}
+  .task-notes-save{margin-top:8px;padding:5px 14px;border-radius:6px;border:0.5px solid var(--blue-border);background:var(--blue-bg);color:var(--blue-text);font-size:12px;cursor:pointer;font-family:var(--font)}
+  .task-notes-save:hover{opacity:.8}
+
+  /* ── CATEGORÍAS ── */
+  .cat-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:250;display:flex;align-items:flex-start;justify-content:center;padding:2rem 1rem;overflow-y:auto}
+  .cat-overlay.hidden{display:none}
+  .cat-modal{background:var(--bg);border-radius:var(--radius-lg);border:0.5px solid var(--border2);width:100%;max-width:560px;padding:1.75rem}
+  .cat-modal h2{font-size:17px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .cat-sub{font-size:12px;color:var(--text3);margin-bottom:1.25rem}
+  .cat-add-box{background:var(--bg2);padding:14px;border-radius:var(--radius);border:0.5px solid var(--border);margin-bottom:1.25rem}
+  .cat-add-box label{font-size:11px;color:var(--text2);font-weight:500;display:block;margin-bottom:4px}
+  .cat-add-box input{width:100%;padding:7px 10px;border-radius:6px;border:0.5px solid var(--border2);background:var(--bg);color:var(--text);font-family:var(--font);font-size:13px;margin-bottom:10px}
+  .cat-add-box input:focus{outline:none;border-color:var(--blue-border)}
+  .paleta{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}
+  .paleta-sm{gap:4px;margin-bottom:0}
+  .paleta-sm .paleta-opt{width:28px;height:28px;font-size:13px;border-radius:6px}
+  .paleta-opt{width:38px;height:38px;border-radius:8px;border:2px solid transparent;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:17px;transition:all .12s}
+  .paleta-opt:hover{transform:scale(1.08)}
+  .paleta-opt.sel{border-color:var(--text);box-shadow:0 0 0 2px var(--bg),0 0 0 4px var(--text2)}
+  .p-red{background:var(--red-bg)}.p-amber{background:var(--amber-bg)}.p-blue{background:var(--blue-bg)}
+  .p-green{background:var(--green-bg)}.p-purple{background:var(--purple-bg)}.p-gray{background:var(--gray-bg)}
+  .cat-add-btn{width:100%;padding:8px;border-radius:var(--radius);border:0.5px solid var(--blue-border);background:var(--blue-bg);color:var(--blue-text);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font)}
+  .cat-add-btn:hover{opacity:.8}
+  .cat-cancel-btn{width:100%;padding:7px;margin-top:6px;border-radius:var(--radius);border:0.5px solid var(--border2);background:transparent;color:var(--text2);font-size:12px;cursor:pointer;font-family:var(--font)}
+  .cat-cancel-btn:hover{background:var(--bg3)}
+  .cat-cancel-btn.hidden{display:none}
+  .cat-list-item{display:flex;align-items:center;gap:8px;padding:9px 12px;border:0.5px solid var(--border);border-radius:var(--radius);margin-bottom:6px;font-size:13px}
+  .cat-list-item .cat-emo{font-size:16px}
+  .cat-list-item .cat-nom{flex:1;color:var(--text)}
+  .cat-arrows{display:flex;flex-direction:column;gap:1px}
+  .cat-arrow{background:none;border:none;color:var(--text3);cursor:pointer;font-size:8px;line-height:1;padding:1px 3px;font-family:var(--font)}
+  .cat-arrow:hover:not(:disabled){color:var(--blue-text)}
+  .cat-arrow:disabled{opacity:.2;cursor:not-allowed}
+  .cat-tag-card{font-size:9px;font-weight:600;color:var(--blue-text);background:var(--blue-bg);border:0.5px solid var(--blue-border);padding:2px 7px;border-radius:20px;text-transform:uppercase;letter-spacing:.03em}
+  .cat-tag-cerrada{font-size:9px;font-weight:600;color:var(--gray-text);background:var(--gray-bg);border:0.5px solid var(--gray-border);padding:2px 7px;border-radius:20px;text-transform:uppercase;letter-spacing:.03em}
+  .cat-edit{background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px;padding:2px 6px}
+  .cat-edit:hover{color:var(--blue-text)}
+  .cat-del{background:none;border:none;color:var(--text3);cursor:pointer;font-size:16px;padding:2px 6px}
+  .cat-del:hover{color:var(--red-text)}
+  .cat-del:disabled{opacity:.3;cursor:not-allowed}
+
+  /* ── CALENDARIO ── */
+  .cal-btn{font-size:13px;padding:6px 14px;border-radius:var(--radius);border:0.5px solid var(--green-border);background:var(--green-bg);color:var(--green-text);cursor:pointer;font-family:var(--font);display:flex;align-items:center;gap:5px;transition:opacity .15s}
+  .cal-btn:hover{opacity:.8}
+  .cal-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:2rem 1rem;overflow-y:auto}
+  .cal-overlay.hidden{display:none}
+  .cal-modal{background:var(--bg);border-radius:var(--radius-lg);border:0.5px solid var(--border2);width:100%;max-width:1000px;padding:1.75rem}
+  .cal-modal h2{font-size:17px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .cal-sub{font-size:12px;color:var(--text3);margin-bottom:1.25rem}
+  .cal-add-row{display:flex;gap:8px;flex-wrap:wrap;align-items:flex-end;background:var(--bg2);padding:14px;border-radius:var(--radius);border:0.5px solid var(--border);margin-bottom:1.5rem}
+  .cal-f{display:flex;flex-direction:column;gap:4px}
+  .cal-f label{font-size:11px;color:var(--text2);font-weight:500}
+  .cal-f input,.cal-f select{padding:6px 10px;border-radius:6px;border:0.5px solid var(--border2);background:var(--bg);color:var(--text);font-family:var(--font);font-size:13px}
+  .cal-f input:focus,.cal-f select:focus{outline:none;border-color:var(--blue-border)}
+  .cal-add-btn{padding:7px 16px;border-radius:var(--radius);border:0.5px solid var(--green-border);background:var(--green-bg);color:var(--green-text);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font);height:34px}
+  .cal-add-btn:hover{opacity:.8}
+  .cal-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin-bottom:12px}
+  .cal-nav button{background:none;border:0.5px solid var(--border2);border-radius:6px;color:var(--text2);cursor:pointer;padding:4px 10px;font-family:var(--font);font-size:14px}
+  .cal-nav button:hover{background:var(--bg2)}
+  .cal-nav .cal-mes{font-size:15px;font-weight:600;color:var(--text);min-width:190px;text-align:center;text-transform:capitalize}
+  .cal-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;margin-bottom:1.5rem}
+  .cal-dow{text-align:center;font-size:10px;font-weight:700;color:var(--text3);text-transform:uppercase;padding:6px 0;letter-spacing:.04em}
+  .cal-day{min-height:78px;border:0.5px solid var(--border);border-radius:6px;padding:4px;background:var(--bg);display:flex;flex-direction:column;gap:2px}
+  .cal-day.empty{background:transparent;border-color:transparent}
+  .cal-day.hoy{border-color:var(--blue-border);border-width:1.5px;background:var(--blue-bg)}
+  .cal-daynum{font-size:11px;font-weight:600;color:var(--text2);margin-bottom:2px}
+  .cal-day.hoy .cal-daynum{color:var(--blue-text)}
+  .cal-ev{font-size:10px;padding:2px 5px;border-radius:4px;cursor:pointer;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0.5px solid transparent;line-height:1.4}
+  .cal-ev:hover{opacity:.75}
+  .cal-list-title{font-size:13px;font-weight:600;color:var(--text2);margin-bottom:10px;display:flex;align-items:center;gap:6px}
+  .cal-ev-row{display:grid;grid-template-columns:105px 1fr 130px 30px 30px;gap:10px;align-items:center;padding:10px 12px;border:0.5px solid var(--border);border-radius:var(--radius);margin-bottom:6px;font-size:13px}
+  .cal-ev-fecha{font-size:12px;font-weight:600;color:var(--text)}
+  .cal-ev-hora{font-size:11px;color:var(--text3)}
+  .cal-ev-tit{color:var(--text);word-break:break-word}
+  .cal-ev-meta{font-size:11px;color:var(--text3);margin-top:2px}
+  .cal-ev-tipo{padding:3px 9px;border-radius:20px;font-size:11px;font-weight:600;text-align:center;border:0.5px solid transparent}
+  .cal-ev-btn{background:none;border:none;color:var(--text3);cursor:pointer;font-size:14px;padding:2px}
+  .cal-ev-btn:hover{color:var(--blue-text)}
+  .cal-ev-btn.del:hover{color:var(--red-text)}
+  .cal-empty{text-align:center;color:var(--text3);font-style:italic;font-size:14px;padding:2rem 0}
+  @media(max-width:700px){
+    .cal-grid{gap:2px}.cal-day{min-height:56px;padding:2px}
+    .cal-ev-row{grid-template-columns:1fr;gap:4px}
+  }
+  .task-empty{text-align:center;color:var(--text3);font-style:italic;font-size:14px;padding:2rem 0}
+  @media(max-width:700px){
+    .task-row{grid-template-columns:1fr;gap:4px}
+    .task-row-head{display:none}
+    .task-date::before{content:attr(data-label);font-size:10px;color:var(--text3);display:block}
+  }
+  .mon-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:2rem 1rem;overflow-y:auto}
+  .mon-overlay.hidden{display:none}
+  .mon-modal{background:var(--bg);border-radius:var(--radius-lg);border:0.5px solid var(--border2);width:100%;max-width:760px;padding:1.75rem;position:relative}
+  .mon-modal h2{font-size:17px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .mon-modal .mon-date{font-size:12px;color:var(--text3);margin-bottom:1.25rem}
+  .mon-section{margin-bottom:1.25rem;border:0.5px solid var(--border);border-radius:var(--radius);overflow:hidden}
+  .mon-section-header{background:var(--bg2);padding:8px 14px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text2);display:flex;align-items:center;gap:6px;cursor:pointer;user-select:none;justify-content:space-between}
+  .mon-section-header .mon-sec-left{display:flex;align-items:center;gap:6px;flex:1}
+  .mon-sec-toggle{font-size:11px;transition:transform .2s}
+  .mon-section.collapsed .mon-sec-toggle{transform:rotate(-90deg)}
+  .mon-section.collapsed .mon-section-body{display:none}
+  .mon-section.sec-electoral .mon-section-header{background:var(--purple-bg);color:var(--purple-text);border-bottom:0.5px solid var(--purple-border)}
+  .mon-section.sec-scjn .mon-section-header{background:var(--blue-bg);color:var(--blue-text);border-bottom:0.5px solid var(--blue-border)}
+  .mon-section.sec-amparo .mon-section-header{background:var(--green-bg);color:var(--green-text);border-bottom:0.5px solid var(--green-border)}
+  .mon-section.sec-otro .mon-section-header{background:var(--amber-bg);color:var(--amber-text);border-bottom:0.5px solid var(--amber-border)}
+  .mon-section.sec-resumen .mon-section-header{background:var(--purple-bg);color:var(--purple-text);border-bottom:0.5px solid var(--purple-border)}
+  .mon-fields{padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+  .mon-field{display:grid;grid-template-columns:160px 1fr;gap:8px;align-items:start;font-size:13px}
+  .mon-field label{color:var(--text2);font-size:12px;padding-top:2px}
+  .mon-field input,.mon-field textarea{width:100%;padding:6px 10px;border-radius:6px;border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);font-family:var(--font);font-size:13px;resize:vertical}
+  .mon-field input:focus,.mon-field textarea:focus{outline:none;border-color:var(--blue-border)}
+  .mon-asunto-block{border-top:0.5px solid var(--border);padding:10px 14px;display:flex;flex-direction:column;gap:8px}
+  .mon-asunto-block:first-child{border-top:none}
+  .add-asunto-btn{margin:8px 14px 12px;font-size:12px;padding:5px 12px;border-radius:6px;border:0.5px solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;font-family:var(--font);display:inline-flex;align-items:center;gap:4px}
+  .add-asunto-btn:hover{background:var(--bg2)}
+  .remove-asunto-btn{font-size:11px;color:var(--red-text);background:none;border:none;cursor:pointer;padding:0;font-family:var(--font);align-self:flex-end}
+  .mon-actions{display:flex;justify-content:space-between;align-items:center;margin-top:1rem;gap:8px;flex-wrap:wrap}
+  .mon-save-btn{padding:8px 20px;border-radius:var(--radius);border:0.5px solid var(--blue-border);background:var(--blue-bg);color:var(--blue-text);font-size:14px;font-weight:500;cursor:pointer;font-family:var(--font)}
+  .mon-save-btn:hover{opacity:.8}
+  .mon-cancel-btn{padding:8px 16px;border-radius:var(--radius);border:0.5px solid var(--border2);background:transparent;color:var(--text2);font-size:13px;cursor:pointer;font-family:var(--font)}
+  .mon-history-btn{padding:6px 14px;border-radius:var(--radius);border:0.5px solid var(--border2);background:transparent;color:var(--text3);font-size:12px;cursor:pointer;font-family:var(--font);display:inline-flex;align-items:center;gap:5px}
+  .mon-history-btn:hover{color:var(--text2);background:var(--bg2)}
+  /* Vista lectura monitoreo */
+  .mon-view-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:200;display:flex;align-items:flex-start;justify-content:center;padding:2rem 1rem;overflow-y:auto}
+  .mon-view-overlay.hidden{display:none}
+  .mon-view-modal{background:var(--bg);border-radius:var(--radius-lg);border:0.5px solid var(--border2);width:100%;max-width:760px;padding:1.75rem;position:relative}
+  .mon-view-modal h2{font-size:17px;font-weight:600;margin-bottom:4px;display:flex;align-items:center;gap:8px}
+  .mon-view-date{font-size:12px;color:var(--text3);margin-bottom:1.25rem}
+  /* Doble revisión */
+  .rev-check{display:inline-flex;align-items:center;justify-content:center;color:var(--green-text);font-size:20px;vertical-align:middle;margin-left:6px}
+  .rev-check.partial{color:var(--amber-text)}
+  .rev-bar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:1rem 0;padding:12px 14px;background:var(--bg2);border-radius:var(--radius);border:0.5px solid var(--border)}
+  .rev-btn{padding:7px 16px;border-radius:var(--radius);border:0.5px solid var(--blue-border);background:var(--blue-bg);color:var(--blue-text);font-size:13px;font-weight:500;cursor:pointer;font-family:var(--font);display:inline-flex;align-items:center;gap:5px}
+  .rev-btn:hover{opacity:.8}
+  .rev-btn.step2{border-color:var(--green-border);background:var(--green-bg);color:var(--green-text)}
+  .rev-done{display:inline-flex;align-items:center;gap:6px;color:var(--green-text);font-weight:600;font-size:14px}
+  .rev-done .ti-checks{font-size:20px}
+  .rev-reset{margin-left:6px;padding:4px 10px;border-radius:6px;border:0.5px solid var(--border2);background:transparent;color:var(--text3);font-size:11px;cursor:pointer;font-family:var(--font)}
+  .rev-reset:hover{color:var(--red-text);border-color:var(--red-border)}
+  .mon-view-section{margin-bottom:1.25rem;border:0.5px solid var(--border);border-radius:var(--radius);overflow:hidden}
+  .mon-view-section-header{background:var(--bg2);padding:8px 14px;font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--text2);display:flex;align-items:center;gap:6px}
+  .mon-view-section.sec-electoral .mon-view-section-header{background:var(--purple-bg);color:var(--purple-text)}
+  .mon-view-section.sec-scjn .mon-view-section-header{background:var(--blue-bg);color:var(--blue-text)}
+  .mon-view-section.sec-amparo .mon-view-section-header{background:var(--green-bg);color:var(--green-text)}
+  .mon-view-section.sec-otro .mon-view-section-header{background:var(--amber-bg);color:var(--amber-text)}
+  .mon-view-section.sec-resumen .mon-view-section-header{background:var(--purple-bg);color:var(--purple-text)}
+  .mon-view-body{padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+  .mon-view-row{display:grid;grid-template-columns:160px 1fr;gap:8px;font-size:13px;padding:4px 0;border-bottom:0.5px solid var(--border);align-items:start}
+  .mon-view-row:last-child{border-bottom:none}
+  .mon-view-label{color:var(--text2);font-size:12px}
+  .mon-view-val{color:var(--text);white-space:pre-wrap;word-break:break-word}
+  .mon-view-empty{color:var(--text3);font-style:italic;font-size:13px}
+  .mon-view-asunto{border-top:0.5px solid var(--border);padding:10px 0}
+  .mon-view-asunto:first-child{border-top:none}
+  .mon-view-actions{display:flex;justify-content:space-between;align-items:center;margin-top:1rem;flex-wrap:wrap;gap:8px}
+  .mon-png-btn{padding:7px 16px;border-radius:var(--radius);border:0.5px solid var(--green-border);background:var(--green-bg);color:var(--green-text);font-size:13px;cursor:pointer;font-family:var(--font);display:inline-flex;align-items:center;gap:5px}
+  .mon-png-btn:hover{opacity:.8}
+  .mon-png-btn:disabled{opacity:.5;cursor:wait}
+  .mon-edit-btn{padding:7px 16px;border-radius:var(--radius);border:0.5px solid var(--amber-border);background:var(--amber-bg);color:var(--amber-text);font-size:13px;cursor:pointer;font-family:var(--font);display:inline-flex;align-items:center;gap:5px}
+  .mon-edit-btn:hover{opacity:.8}
+  .nada-msg{color:var(--text3);font-style:italic;font-size:14px;padding:1rem 0;text-align:center}
+  /* Historial */
+  .hist-overlay{position:fixed;inset:0;background:rgba(0,0,0,.45);z-index:300;display:flex;align-items:flex-start;justify-content:center;padding:2rem 1rem;overflow-y:auto}
+  .hist-overlay.hidden{display:none}
+  .hist-modal{background:var(--bg);border-radius:var(--radius-lg);border:0.5px solid var(--border2);width:100%;max-width:760px;padding:1.75rem}
+  .hist-modal h2{font-size:17px;font-weight:600;margin-bottom:1rem;display:flex;align-items:center;gap:8px}
+  .hist-entry{border:0.5px solid var(--border);border-radius:var(--radius);margin-bottom:.75rem;overflow:hidden}
+  .hist-entry-header{background:var(--bg2);padding:8px 14px;font-size:13px;font-weight:600;cursor:pointer;display:flex;justify-content:space-between;align-items:center}
+  .hist-entry-header:hover{background:var(--bg3)}
+  .hist-entry-body{padding:12px 14px;display:none;font-size:13px;color:var(--text2)}
+  .hist-entry-body.open{display:block}
+  .hist-entry-body .mon-view-row{font-size:12px}
+  .hist-close-btn{padding:7px 16px;border-radius:var(--radius);border:0.5px solid var(--border2);background:transparent;color:var(--text2);font-size:13px;cursor:pointer;font-family:var(--font)}
+  /* Monitoreo form v2 */
+  .mon-count{font-size:11px;font-weight:500;color:var(--text3);background:var(--bg3);padding:2px 10px;border-radius:20px;text-transform:none;letter-spacing:0;margin-left:8px}
+  .auto-hint{font-size:10px;font-weight:600;margin-left:6px;text-transform:none;letter-spacing:0}
+  .auto-hint.ok{color:var(--green-text)}
+  .mon-lista-row{display:flex;align-items:center;gap:12px;padding:10px 14px;background:var(--blue-bg);border-bottom:0.5px solid var(--border)}
+  .mon-lista-row label{font-size:13px;color:var(--blue-text);font-weight:500;white-space:nowrap}
+  .mon-lista-row input{flex:1;padding:6px 10px;border-radius:6px;border:0.5px solid var(--border2);background:var(--bg);color:var(--text);font-family:var(--font);font-size:13px}
+  .mon-asunto-block{border-top:0.5px solid var(--border);padding:14px;display:flex;flex-direction:column;gap:10px}
+  .mon-asunto-block:first-child{border-top:none}
+  .mon-asunto-head{display:flex;justify-content:space-between;align-items:center}
+  .mon-asunto-num{font-size:12px;font-weight:600;color:var(--text3);text-transform:uppercase;letter-spacing:.04em}
+  .mon-field-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .mon-field-row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+  @media(max-width:560px){.mon-field-row,.mon-field-row3{grid-template-columns:1fr}}
+  .mon-field-col{display:flex;flex-direction:column;gap:4px}
+  .mon-field-col label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.03em}
+  .mon-field-col input,.mon-field-col select,.mon-field-col textarea,.mon-field textarea{padding:7px 10px;border-radius:6px;border:0.5px solid var(--border2);background:var(--bg2);color:var(--text);font-family:var(--font);font-size:13px;width:100%;resize:vertical}
+  .mon-field-col input:focus,.mon-field-col select:focus,.mon-field-col textarea:focus,.mon-field textarea:focus{outline:none;border-color:var(--blue-border)}
+  .mon-field label{font-size:11px;color:var(--text2);text-transform:uppercase;letter-spacing:.03em;display:block;margin-bottom:4px}
+  .remove-asunto-btn{font-size:16px;line-height:1;color:var(--text3);background:none;border:none;cursor:pointer;padding:0 4px;font-family:var(--font)}
+  .remove-asunto-btn:hover{color:var(--red-text)}
+  .resumen-item{border:0.5px solid var(--purple-border);border-radius:var(--radius);padding:10px 12px;margin-bottom:8px;background:var(--purple-bg)}
+  .resumen-item-label{font-size:13px;font-weight:600;color:var(--purple-text);margin-bottom:6px}
+  .resumen-item textarea{width:100%;padding:6px 10px;border-radius:6px;border:0.5px solid var(--border2);background:var(--bg);color:var(--text);font-family:var(--font);font-size:13px;resize:vertical}
+  .resumen-item textarea:focus{outline:none;border-color:var(--purple-border)}
+  .resumen-empty{font-size:13px;color:var(--text3);font-style:italic;text-align:center;padding:1rem}
+</style>
+</head>
+<body>
+
+<!-- ════════════════ LOGIN ════════════════ -->
+<div id="login-screen">
+  <div class="login-box">
+    <h2><i class="ti ti-lock"></i> Acceso</h2>
+    <p>Ingresa la contraseña para acceder al tablero de asuntos.</p>
+    <input type="password" id="pwd-input" placeholder="Contraseña" onkeydown="if(event.key==='Enter')doLogin()">
+    <button class="login-btn" onclick="doLogin()">Entrar</button>
+    <div class="login-err" id="login-err"></div>
+  </div>
+</div>
+
+<!-- ════════════════ APP ════════════════ -->
+<div id="app-screen">
+<div class="container">
+  <div class="top-bar">
+    <h1><i class="ti ti-scale"></i> Asuntos CNLE
+      <span class="sync-dot" id="sync-dot" title="Estado de sincronización"></span>
+    </h1>
+    <div class="top-right">
+      <span class="date-badge" id="today-date"></span>
+      <button class="add-btn" onclick="openModal()"><i class="ti ti-plus"></i> Nuevo asunto</button>
+      <button class="mon-btn" onclick="openMonitoreoView()"><i class="ti ti-news"></i> Monitoreo diario</button>
+      <button class="task-btn" onclick="openTaskTracker()"><i class="ti ti-checklist"></i> Tareas</button>
+      <button class="cal-btn" onclick="openCalendario()"><i class="ti ti-calendar"></i> Calendario</button>
+      <button class="logout-btn" onclick="doLogout()"><i class="ti ti-logout"></i></button>
+    </div>
+  </div>
+
+  <div class="summary-grid" id="summary-grid"></div>
+
+  <div class="prog-label"><span id="prog-text">0 de 0 revisados hoy</span></div>
+  <div class="progress-bar"><div class="progress-fill" id="prog-fill" style="width:0%"></div></div>
+
+  <div class="toolbar">
+    <div class="filters">
+      <button class="filter-btn active" onclick="setFilter('todos',this)">Todos</button>
+      <button class="filter-btn" onclick="setFilter('urgente',this)">🔴 Audiencia próxima</button>
+      <button class="filter-btn" onclick="setFilter('pendiente',this)">🟡 Pendiente sesión</button>
+      <button class="filter-btn" onclick="setFilter('cumplimiento',this)">🔵 En cumplimiento</button>
+      <button class="filter-btn" onclick="setFilter('externo',this)">⚪ Externos</button>
+      <button class="filter-btn" onclick="setFilter('otro',this)">🟣 Otro</button>
+      <button class="filter-btn" onclick="setFilter('concluido',this)">✅ Concluidos</button>
+    </div>
+    <button class="reset-btn" onclick="resetChecks()"><i class="ti ti-refresh"></i> Reiniciar revisión</button>
+  </div>
+
+  <div id="case-list"><div class="loading-msg"><i class="ti ti-loader"></i> Cargando asuntos...</div></div>
+</div>
+</div>
+
+<!-- Modal nuevo/editar -->
+<div class="overlay hidden" id="modal-overlay" onclick="closeModalIfOutside(event)">
+  <div class="modal" role="dialog" aria-modal="true">
+    <h2><i class="ti ti-file-plus" id="modal-icon"></i> <span id="modal-heading">Nuevo asunto</span></h2>
+    <div class="field"><label>Expediente *</label><input type="text" id="f-exp" placeholder="Ej. A.I. 123/2026"></div>
+    <div class="field"><label>Nombre / descripción *</label><input type="text" id="f-nombre" placeholder="Ej. Amparo vs. Ley de Telecomunicaciones"></div>
+    <div class="field"><label>Circuito / juzgado</label><input type="text" id="f-circuito" placeholder="Ej. 1º CDMX – 6JD"></div>
+    <div class="field"><label>Tipo de asunto (opcional)</label>
+      <select id="f-tipo">
+        <option value="">— Sin especificar —</option>
+      </select>
+    </div>
+    <div class="field">
+      <label>Estado *</label>
+      <select id="f-status" onchange="toggleOtroField()">
+        <option value="urgente">🔴 Audiencia próxima</option>
+        <option value="pendiente">🟡 Pendiente de sesión</option>
+        <option value="cumplimiento" selected>🔵 En cumplimiento</option>
+        <option value="externo">⚪ Externo (solo supervisar)</option>
+        <option value="otro">🟣 Otro</option>
+        <option value="concluido">✅ Concluido</option>
+      </select>
+      <div class="otro-field hidden" id="otro-field">
+        <textarea id="f-otro-desc" placeholder="Describe el estado del asunto..."></textarea>
+      </div>
+    </div>
+    <div class="field"><label>Observación / fecha</label><input type="text" id="f-obs" placeholder="Ej. Audiencia 10 ago 2026"></div>
+    <div class="field"><label>URL del expediente (CJF)</label><input type="url" id="f-url" placeholder="https://www.dgej.cjf.gob.mx/..."></div>
+    <div class="field"><label>Carpeta en Google Drive</label><input type="url" id="f-carpeta" placeholder="https://drive.google.com/drive/folders/..."></div>
+    <div class="field"><label>Operadores jurisdiccionales</label><textarea id="f-operadores" placeholder="Ej. Magistrado: Juan García&#10;Ponente: María López&#10;Secretario: Pedro Ruiz" style="min-height:70px"></textarea></div>
+    <div class="field"><label>Nota / resumen del asunto</label><textarea id="f-nota" placeholder="Escribe aquí el resumen o contexto del asunto..." style="min-height:90px"></textarea></div>
+    <div class="modal-actions">
+      <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
+      <button class="btn-save" id="modal-save-btn" onclick="saveForm()">Agregar asunto</button>
+    </div>
+  </div>
+</div>
+
+<!-- Confirmar eliminación -->
+<div class="confirm-overlay hidden" id="confirm-overlay" onclick="closeConfirmIfOutside(event)">
+  <div class="confirm-box" role="dialog" aria-modal="true">
+    <p>¿Eliminar el asunto <strong id="confirm-name"></strong>? Esta acción no se puede deshacer.</p>
+    <div class="confirm-actions">
+      <button class="btn-cancel" onclick="closeConfirm()">Cancelar</button>
+      <button class="btn-delete" onclick="confirmDelete()">Eliminar</button>
+    </div>
+  </div>
+</div>
+
+<script>
+// ══════════════════════════════════════════════════════════════════════════════
+//  ⚙️  CONFIGURACIÓN — rellena estos tres valores tras crear tu proyecto Supabase
+// ══════════════════════════════════════════════════════════════════════════════
+const SUPABASE_URL = 'https://upngbvhdmmaexabbhmzp.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_3vWLPpVW2WLUjsGIvSpTKg_KCHni-DK';
+const APP_PASSWORD = 'Consejo2026';
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  DATOS BASE — se insertan en Supabase la primera vez que alguien inicia sesión
+// ══════════════════════════════════════════════════════════════════════════════
+const casosBase = [
+  {id:'b1',  exp:'625/2025',        nombre:'CRE CNLE (No-Especializado)',                    circuito:'1º CDMX – 2JD',           status:'concluido',    obs:'Sobresee. Finalizado',              otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=726&expediente=625/2025&tipoprocedimiento=0'},
+  {id:'b2',  exp:'1356/2025',       nombre:'Ley de Inteligencia',                            circuito:'1º CDMX – 2JD',           status:'concluido',    obs:'Sobresee. Finalizado',              otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=726&expediente=1356/2025&tipoprocedimiento=0'},
+  {id:'b3',  exp:'2449/2023',       nombre:'Fideicomisos',                                   circuito:'1º CDMX – 2JD Auxiliar',  status:'concluido',    obs:'Sobresee. Finalizado',              otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=964&expediente=2449/2023&tipoprocedimiento=0'},
+  {id:'b4',  exp:'A.I. 1734/2023',  nombre:'Desplazamiento',                                 circuito:'1º CDMX – 3JD',           status:'cumplimiento', obs:'Recurso pendiente SCJN',             otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=534&expediente=1734/2023&tipoprocedimiento=0'},
+  {id:'b5',  exp:'A.I. 1196/2022',  nombre:'TULA – Hidalgo',                                 circuito:'1º CDMX – 3JD',           status:'cumplimiento', obs:'En cumplimiento',                    otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=534&expediente=1196/2022&tipoprocedimiento=0'},
+  {id:'b6',  exp:'A.I. 844/2024',   nombre:'Omisión emitir Programa Protección Ambiental',   circuito:'1º CDMX – 3JD',           status:'concluido',    obs:'Sobresee. Finalizado',              otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=534&expediente=844/2024&tipoprocedimiento=0'},
+  {id:'b7',  exp:'A.I. 91/2025',    nombre:'Ley Orgánica del PJF',                           circuito:'1º CDMX – 3JD',           status:'concluido',    obs:'Sobresee. Finalizado',              otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=534&expediente=91/2025&tipoprocedimiento=0'},
+  {id:'b8',  exp:'A.I. 924/2024',   nombre:'Agua BJ (externo)',                              circuito:'1º CDMX – 4JD',           status:'externo',      obs:'Solo supervisar',                    otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=41&expediente=924/2024&tipoprocedimiento=0'},
+  {id:'b9',  exp:'657/2026',        nombre:'Pensiones (Desechamiento)',                      circuito:'1º CDMX – 4JD',           status:'externo',      obs:'Solo supervisar',                    otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=41&expediente=657/2026&tipoprocedimiento=0'},
+  {id:'b10', exp:'199/2026',        nombre:'Asunto JM Línea teléfono',                       circuito:'1º CDMX – 4JD',           status:'externo',      obs:'AC celebrada, pend. sentencia',      otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=41&expediente=199/2026&tipoprocedimiento=0'},
+  {id:'b11', exp:'A.I. 1069/2024',  nombre:'Agua BJ',                                        circuito:'1º CDMX – 4JD',           status:'cumplimiento', obs:'En cumplimiento',                    otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=41&expediente=1069/2024&tipoprocedimiento=0'},
+  {id:'b12', exp:'A.I. 1044/2023',  nombre:'Humanidades – quejosa desistió',                 circuito:'1º CDMX – 4JD',           status:'concluido',    obs:'Quejosa desistió de recurso',        otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=41&expediente=1044/2023&tipoprocedimiento=0'},
+  {id:'b13', exp:'1408/2025',       nombre:'Diabetes – menor',                               circuito:'1º CDMX – 4JD',           status:'cumplimiento', obs:'En recurso de revisión',             otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=41&expediente=1408/2025&tipoprocedimiento=0'},
+  {id:'b14', exp:'A.I. 1919/2023',  nombre:'Fusión de Hospitales',                           circuito:'1º CDMX – 6JD',           status:'cumplimiento', obs:'En recurso de revisión',             otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=728&expediente=1919/2023&tipoprocedimiento=0'},
+  {id:'b15', exp:'1295/2025',       nombre:'Ley de Telecom',                                 circuito:'1º CDMX – 6JD',           status:'urgente',      obs:'Audiencia 3 jul 2026',               otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=728&expediente=1295/2025&tipoprocedimiento=0'},
+  {id:'b16', exp:'A.I. 567/2024',   nombre:'TULA GEMMA',                                     circuito:'1º CDMX – 7JD',           status:'concluido',    obs:'Finalizado',                         otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=64&expediente=567/2024&tipoprocedimiento=0'},
+  {id:'b17', exp:'A.I. 886/2024',   nombre:'Basura personas físicas',                        circuito:'1º CDMX – 8JD',           status:'cumplimiento', obs:'En cumplimiento',                    otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=729&expediente=886/2024&tipoprocedimiento=0'},
+  {id:'b18', exp:'AI. 297/2026',    nombre:'Amparo Bloqueo por Lenia Batres',                circuito:'1º CDMX – 8JD',           status:'urgente',      obs:'Audiencia 24 jun 2026',              otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=729&expediente=297/2026&tipoprocedimiento=0'},
+  {id:'b19', exp:'981/2025',        nombre:'José Mario: Derecho de petición',                circuito:'1º CDMX – 9JD',           status:'urgente',      obs:'Audiencia 25 jun 2026',              otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=76&expediente=981/2025&tipoprocedimiento=0'},
+  {id:'b20', exp:'A.I. 1081/2023',  nombre:'Libertad de expresión',                          circuito:'1º CDMX – 11JD',          status:'concluido',    obs:'Concluido',                          otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=576&expediente=1081/2023&tipoprocedimiento=0'},
+  {id:'b21', exp:'1386/2025',       nombre:'Ley de Población',                               circuito:'1º CDMX – 13JD',          status:'concluido',    obs:'Concluido',                          otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=732&expediente=1386/2025&tipoprocedimiento=0'},
+  {id:'b22', exp:'A.I. 788/2024',   nombre:'Medidas Preventivas Contingencias',              circuito:'1º CDMX – 16JD',          status:'concluido',    obs:'Concluido',                          otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=735&expediente=788/2024&tipoprocedimiento=0'},
+  {id:'b23', exp:'A.I. 265/2023',   nombre:'Amparo vs. Acuerdo CRE (MOCE)',                  circuito:'1º CDMX – 1JD Esp.',      status:'concluido',    obs:'Recurso listado 30 abr 2026',        otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=1301&expediente=265/2023&tipoprocedimiento=0'},
+  {id:'b24', exp:'A.I. 255/2023',   nombre:'Amparo vs. Acuerdo CRE',                         circuito:'1º CDMX – 3JD Esp.',      status:'concluido',    obs:'Concluido',                          otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=4138&expediente=255/2023&tipoprocedimiento=0'},
+  {id:'b25', exp:'A.I. 1034/2023',  nombre:'Amparo Intervención de Comunicaciones (Lía)',    circuito:'1º CDMX – 11JD Penal',    status:'concluido',    obs:'Concluido',                          otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=772&expediente=1034/2023&tipoprocedimiento=0'},
+  {id:'b26', exp:'RA 275/2024',     nombre:'Recurso de revisión Lía Limón',                  circuito:'1º CDMX – 5TCC Penal',    status:'concluido',    obs:'Concluido',                          otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=11&organismo=48&expediente=275/2024&tipoprocedimiento=0'},
+  {id:'b27', exp:'R.A. 255/2024',   nombre:'Desplazamiento – recurso SCJN',                  circuito:'1º CDMX – 4TCC',          status:'pendiente',    obs:'En SCJN',                            otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=11&organismo=36&expediente=255/2024&tipoprocedimiento=0'},
+  {id:'b28', exp:'RA 752/2025',     nombre:'Recurso Basura',                                  circuito:'1º CDMX – 4TCC',          status:'concluido',    obs:'Concluido',                          otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=11&organismo=36&expediente=752/2025&tipoprocedimiento=0'},
+  {id:'b29', exp:'R.A. 339/2025',   nombre:'Recurso: Omisión medidas preventivas CDMX',      circuito:'1º CDMX – 8TCC',          status:'concluido',    obs:'Concluido',                          otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=11&organismo=67&expediente=339/2025&tipoprocedimiento=0'},
+  {id:'b30', exp:'Impedimento 4/2025',nombre:'Impedimento',                                  circuito:'1º CDMX – 8TCC',          status:'concluido',    obs:'Concluido',                          otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=13&organismo=67&expediente=4/2025&tipoprocedimiento=0'},
+  {id:'b31', exp:'56/2025',         nombre:'Conflicto Competencial Ley de Inteligencia',     circuito:'1º CDMX – 9TCC',          status:'concluido',    obs:'Concluido',                          otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=12&organismo=73&expediente=56/2025&tipoprocedimiento=0'},
+  {id:'b32', exp:'R.A. 472/2025',   nombre:'Recurso de revisión Agua BJ',                    circuito:'1º CDMX – 10TCC',         status:'concluido',    obs:'Concluido',                          otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=11&organismo=79&expediente=472/2025&tipoprocedimiento=0'},
+  {id:'b33', exp:'R.A. 568/2023',   nombre:'Recurso revisión vs sentencia (Sofía Charvel)',  circuito:'1º CDMX – 21TCC',         status:'concluido',    obs:'Concluido',                          otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=11&organismo=2456&expediente=568/2023&tipoprocedimiento=0'},
+  {id:'b34', exp:'R.A. 727/2025',   nombre:'Recurso revisión: Derecho de Petición JM',       circuito:'1º CDMX – 21TCC',         status:'concluido',    obs:'Concluido',                          otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=11&organismo=2456&expediente=727/2025&tipoprocedimiento=0'},
+  {id:'b35', exp:'R.A. 493/2025',   nombre:'Recurso de revisión TULA GEMMA',                 circuito:'1º CDMX – 21TCC',         status:'concluido',    obs:'Concluido',                          otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=11&organismo=2456&expediente=493/2025&tipoprocedimiento=0'},
+  {id:'b36', exp:'R.A. 137/2026',   nombre:'Recurso Diabetes',                               circuito:'1º CDMX – 21TCC',         status:'pendiente',    obs:'Lista viernes',                      otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=11&organismo=2456&expediente=137/2026&tipoprocedimiento=0'},
+  {id:'b37', exp:'272/2025',        nombre:'Queja Telecomunicaciones',                        circuito:'1º CDMX – 20TCC',         status:'concluido',    obs:'Concluido',                          otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=15&organismo=1443&expediente=272/2025&tipoprocedimiento=0'},
+  {id:'b38', exp:'Q.A. 277/2024',   nombre:'Queja Beatriz Pagés',                            circuito:'1º CDMX – 23TCC',         status:'concluido',    obs:'Concluido',                          otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=15&organismo=3895&expediente=277/2024&tipoprocedimiento=0'},
+  {id:'b39', exp:'R.A. 472/2024',   nombre:'Recurso Subejercicio Vacunas',                   circuito:'1º CDMX – 24TCC',         status:'concluido',    obs:'Concluido',                          otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=11&organismo=4327&expediente=472/2024&tipoprocedimiento=0'},
+  {id:'b40', exp:'619/2025',        nombre:'Fusión de Hospitales (recurso)',                  circuito:'1º CDMX – 24TCC',         status:'pendiente',    obs:'Pendiente de sesión',                otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=11&organismo=4327&expediente=619/2025&tipoprocedimiento=0'},
+  {id:'b41', exp:'R.A. 90/2024',    nombre:'Recurso sentencia definitiva (Max Kaiser)',       circuito:'1º CDMX – 16TCC',         status:'concluido',    obs:'Concluido',                          otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=11&organismo=792&expediente=90/2024&tipoprocedimiento=0'},
+  {id:'b42', exp:'361/2025',        nombre:'Queja vs. cumplimiento (Max Kaiser)',             circuito:'1º CDMX – 16TCC',         status:'concluido',    obs:'Concluido',                          otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=15&organismo=792&expediente=361/2025&tipoprocedimiento=0'},
+  {id:'b43', exp:'R.A. 277/2025',   nombre:'Recurso sentencia definitiva Fideicomisos',       circuito:'1º CDMX – 18TCC',         status:'concluido',    obs:'Concluido',                          otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=11&organismo=1148&expediente=277/2025&tipoprocedimiento=0'},
+  {id:'b44', exp:'RA 149/2025',     nombre:'Recurso de revisión CRE MOCE (Procesal)',         circuito:'1º CDMX – 1TCC Esp.',     status:'concluido',    obs:'Concluido',                          otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=11&organismo=1304&expediente=149/2025&tipoprocedimiento=0'},
+  {id:'b45', exp:'R.A. 71/2026',    nombre:'Recurso revisión CRE MOCE Sentencia Def.',        circuito:'1º CDMX – 1TCC Esp.',     status:'concluido',    obs:'Listado sesión 30 abr 2026',          otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=11&organismo=1304&expediente=71/2026&tipoprocedimiento=0'},
+  {id:'b46', exp:'A.I. 525/2022',   nombre:'Texcoco área protegida',                          circuito:'2º Edomex – 12JD',         status:'concluido',    obs:'Concluido',                          otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=1014&expediente=525/2022&tipoprocedimiento=0'},
+  {id:'b47', exp:'A.I. 887/2026',   nombre:'Alumbrado Público',                              circuito:'2º Edomex – 2JD',          status:'urgente',      obs:'Audiencia 13 jul 2026',               otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=691&expediente=887/2026&tipoprocedimiento=0'},
+  {id:'b48', exp:'R.A. 331/2023',   nombre:'Texcoco área protegida (recurso)',                circuito:'2º Edomex – 2TCC Neza',    status:'otro',         obs:'',                                   otro_desc:'Pendiente de resolución en TCC', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=11&organismo=1271&expediente=331/2023&tipoprocedimiento=0'},
+  {id:'b49', exp:'807/2025',        nombre:'Medicamento – Agustín León González',             circuito:'4º NL – 4JD',              status:'concluido',    obs:'AC 30 sep 2025',                      otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=4236&expediente=807/2025&tipoprocedimiento=0'},
+  {id:'b50', exp:'A.I. 165/2024',   nombre:'Cadereyta – Escalada Libre México',               circuito:'4º NL – 3JD',              status:'cumplimiento', obs:'Pend. recurso',                       otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=2425&expediente=165/2024&tipoprocedimiento=0'},
+  {id:'b51', exp:'A.I. 228/2024',   nombre:'Cadereyta – CEI Ambiental',                      circuito:'4º NL – 1JD',              status:'cumplimiento', obs:'Pend. recurso',                       otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=562&expediente=228/2024&tipoprocedimiento=0'},
+  {id:'b52', exp:'RA 263/2025',     nombre:'Recurso revisión Escalada Libre',                 circuito:'4º NL – 1TCC',             status:'pendiente',    obs:'Pendiente lista',                     otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=11&organismo=149&expediente=263/2025&tipoprocedimiento=0'},
+  {id:'b53', exp:'R.A. 160/2026',   nombre:'Recurso revisión CEI Ambiental',                  circuito:'4º NL – 3TCC',             status:'pendiente',    obs:'Pendiente lista',                     otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=11&organismo=647&expediente=160/2026&tipoprocedimiento=0'},
+  {id:'b54', exp:'RA 35/2026',      nombre:'Recurso revisión Medicamento Agustín',             circuito:'4º NL – 3TCC',             status:'pendiente',    obs:'Pendiente lista',                     otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=11&organismo=647&expediente=35/2026&tipoprocedimiento=0'},
+  {id:'b55', exp:'A.I. 329/2023',   nombre:'Cadereyta – firmas recabadas por Alcalde',        circuito:'4º NL – 2JD',              status:'externo',      obs:'Asunto externo',                      otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=698&expediente=329/2023&tipoprocedimiento=0'},
+  {id:'b56', exp:'A.I. 99/2024',    nombre:'PEMEX – clausura Cadereyta',                      circuito:'4º NL – 3JD',              status:'externo',      obs:'Asunto externo',                      otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=2425&expediente=99/2024&tipoprocedimiento=0'},
+  {id:'b57', exp:'A.I. 86/2024',    nombre:'Clausura Cadereyta',                              circuito:'4º NL – 2JD',              status:'externo',      obs:'Asunto externo',                      otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=698&expediente=86/2024&tipoprocedimiento=0'},
+  {id:'b58', exp:'863/2025',        nombre:'Ley Censura (Federico)',                           circuito:'6º Puebla – 1JD',          status:'concluido',    obs:'Audiencia celebrada',                 otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=1453&expediente=863/2025&tipoprocedimiento=0'},
+  {id:'b59', exp:'851/2025',        nombre:'Ley Censura (Ricardo)',                            circuito:'6º Puebla – 3JD',          status:'concluido',    obs:'Audiencia celebrada',                 otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=1456&expediente=851/2025&tipoprocedimiento=0'},
+  {id:'b60', exp:'929/2025',        nombre:'Ley Censura (Carolina)',                           circuito:'6º Puebla – 2JD',          status:'concluido',    obs:'Audiencia celebrada',                 otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=1455&expediente=929/2025&tipoprocedimiento=0'},
+  {id:'b61', exp:'935/2025',        nombre:'Ley Censura (Mónica)',                             circuito:'6º Puebla – 4JD',          status:'concluido',    obs:'Audiencia celebrada',                 otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=1457&expediente=935/2025&tipoprocedimiento=0'},
+  {id:'b62', exp:'107/2026',        nombre:'Recurso Federico (Ley Censura)',                   circuito:'6º Puebla – 1TCC',         status:'otro',         obs:'',                                   otro_desc:'Pendiente resolución TCC', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=11&organismo=185&expediente=107/2026&tipoprocedimiento=0'},
+  {id:'b63', exp:'35/2026',         nombre:'Recurso Ricardo (Ley Censura)',                    circuito:'6º Puebla – 2TCC',         status:'otro',         obs:'',                                   otro_desc:'Pendiente resolución TCC', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=11&organismo=191&expediente=35/2026&tipoprocedimiento=0'},
+  {id:'b64', exp:'134/2026',        nombre:'Recurso Carolina (Ley Censura)',                   circuito:'6º Puebla – 2TCC',         status:'otro',         obs:'',                                   otro_desc:'Pendiente resolución TCC', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=11&organismo=191&expediente=134/2026&tipoprocedimiento=0'},
+  {id:'b65', exp:'108/2026',        nombre:'Recurso Mónica (Ley Censura)',                     circuito:'6º Puebla – 2TCC',         status:'otro',         obs:'',                                   otro_desc:'Pendiente resolución TCC', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=11&organismo=191&expediente=108/2026&tipoprocedimiento=0'},
+  {id:'b66', exp:'239/2025',        nombre:'Queja desechamiento (Mónica)',                     circuito:'6º Puebla – 2TCC',         status:'otro',         obs:'',                                   otro_desc:'Pendiente queja', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=15&organismo=191&expediente=239/2025&tipoprocedimiento=0'},
+  {id:'b67', exp:'241/2025',        nombre:'Queja vs. admisión (Ricardo)',                     circuito:'6º Puebla – 2TCC',         status:'otro',         obs:'',                                   otro_desc:'Pendiente queja', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=15&organismo=191&expediente=241/2025&tipoprocedimiento=0'},
+  {id:'b68', exp:'247/2025',        nombre:'Queja vs. desechamiento (Federico)',               circuito:'6º Puebla – 1TCC',         status:'otro',         obs:'',                                   otro_desc:'Pendiente queja', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=15&organismo=185&expediente=247/2025&tipoprocedimiento=0'},
+  {id:'b69', exp:'260/2025',        nombre:'Queja vs. admisión (Carolina)',                    circuito:'6º Puebla – 2TCC',         status:'otro',         obs:'',                                   otro_desc:'Pendiente queja', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=15&organismo=191&expediente=260/2025&tipoprocedimiento=0'},
+  {id:'b70', exp:'A.I. 789/2026',   nombre:'Menstruación Digna',                              circuito:'17º Chihuahua – 7JD',      status:'urgente',      obs:'Audiencia 4 ago 2026',                otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=335&expediente=789/2026&tipoprocedimiento=0'},
+  {id:'b71', exp:'A.I. 1137/2022',  nombre:'Tren Maya',                                       circuito:'14º Yucatán – 1JD',        status:'cumplimiento', obs:'Audiencia 2 mar 2026',                otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=420&expediente=1137/2022&tipoprocedimiento=0'},
+  {id:'b72', exp:'A.I. 1642/2022',  nombre:'Decretazo / acto de aplicación',                  circuito:'14º Yucatán – 1JD',        status:'cumplimiento', obs:'Pend. queja vs admisión',             otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=420&expediente=1642/2022&tipoprocedimiento=0'},
+  {id:'b73', exp:'A.I. 40/2023',    nombre:'Mecanismo DDHH – Chetumal',                       circuito:'20º QRoo – 1JD',           status:'cumplimiento', obs:'Pend. incidente revisión',            otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=419&expediente=40/2023&tipoprocedimiento=0'},
+  {id:'b74', exp:'R.A. 587/2023',   nombre:'Mecanismo DDHH (recurso)',                        circuito:'20º QRoo – 2TCC',          status:'otro',         obs:'',                                   otro_desc:'Sin observaciones — verificar estado', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=11&organismo=944&expediente=587/2023&tipoprocedimiento=0'},
+  {id:'b75', exp:'482/2025',        nombre:'Prohibición de narcocorridos',                     circuito:'Aguascalientes – 5JD',     status:'urgente',      obs:'Audiencia 17 jul 2026',               otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=1556&expediente=482/2025&tipoprocedimiento=0'},
+  {id:'b76', exp:'RA 280/2025',     nombre:'Recurso narcocorridos',                            circuito:'Aguascalientes – TCC',     status:'otro',         obs:'',                                   otro_desc:'Sin observaciones — verificar estado', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=11&organismo=395&expediente=280/2025&tipoprocedimiento=0'},
+  {id:'b77', exp:'281/2024',        nombre:'Guerrero (Enrique Montano)',                       circuito:'Guerrero – 2JD',           status:'otro',         obs:'',                                   otro_desc:'Sin observaciones — verificar estado', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=378&expediente=281/2024&tipoprocedimiento=0'},
+  {id:'b78', exp:'39/2025',         nombre:'Guerrero (recurso)',                               circuito:'Guerrero – TCC',           status:'otro',         obs:'',                                   otro_desc:'Sin observaciones — verificar estado', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=11&organismo=751&expediente=39/2025&tipoprocedimiento=0'},
+  {id:'b79', exp:'655/2024',        nombre:'San Luis Potosí (Rosa Elena Grimaldo)',             circuito:'SLP – 1JD',                status:'concluido',    obs:'AC 18 mar 2026',                      otro_desc:'', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=1&organismo=226&expediente=655/2024&tipoprocedimiento=0'},
+  {id:'b80', exp:'RA 360/2026',     nombre:'Recurso Desayunos Escolares',                      circuito:'SLP – TCC',                status:'otro',         obs:'',                                   otro_desc:'Sin observaciones — verificar estado', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=11&organismo=1560&expediente=360/2026&tipoprocedimiento=0'},
+  {id:'b81', exp:'247/2025',        nombre:'Queja vs. ampliación (SLP)',                       circuito:'SLP – 1TCC',               status:'otro',         obs:'',                                   otro_desc:'Pendiente queja', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=15&organismo=1560&expediente=247/2025&tipoprocedimiento=0'},
+  {id:'b82', exp:'346/2025',        nombre:'Queja vs. negar cambiar trabajadora social',       circuito:'SLP – 1TCC',               status:'otro',         obs:'',                                   otro_desc:'Pendiente queja', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=15&organismo=1560&expediente=346/2025&tipoprocedimiento=0'},
+  {id:'b83', exp:'532/2025',        nombre:'Queja (SLP)',                                      circuito:'SLP – 1TCC',               status:'otro',         obs:'',                                   otro_desc:'Pendiente queja', url:'https://www.dgej.cjf.gob.mx/siseinternet/reportes/vercaptura.aspx?tipoasunto=15&organismo=1560&expediente=532/2025&tipoprocedimiento=0'},
+  {id:'b84', exp:'AR 269/2025',     nombre:'Desplazamiento – Pleno SCJN',                      circuito:'SCJN – Pleno',             status:'pendiente',    obs:'Pendiente sesión',                    otro_desc:'', url:'http://www2.scjn.gob.mx/ListasNotificacionSIJ/CalendarioNotificaciones.aspx?sala=1'},
+  {id:'b85', exp:'Innominado',      nombre:'Asunto innominado – Pleno SCJN',                   circuito:'SCJN – Pleno',             status:'otro',         obs:'',                                   otro_desc:'Sin expediente asignado — verificar', url:'http://www2.scjn.gob.mx/ListasNotificacionSIJ/CalendarioNotificaciones.aspx?sala=1'},
+];
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  ESTADO
+// ══════════════════════════════════════════════════════════════════════════════
+let casos = [];
+let checked = {};
+let activeFilter = 'todos';
+
+// ── CATEGORÍAS DINÁMICAS ──────────────────────────────────────────────────────
+const CAT_TABLE = 'categorias';
+// Semillas: se insertan en Supabase la primera vez, luego ya son 100% editables
+const CATS_SEED = [
+  {key:'urgente',      label:'Audiencias próximas',        short:'Audiencia próxima', emoji:'🔴', color:'red',    orden:1},
+  {key:'pendiente',    label:'Pendientes de sesión',       short:'Pend. sesión',      emoji:'🟡', color:'amber',  orden:2},
+  {key:'cumplimiento', label:'En cumplimiento / recurso',  short:'En cumplimiento',   emoji:'🔵', color:'blue',   orden:3},
+  {key:'externo',      label:'Externos (solo supervisar)', short:'Externo',           emoji:'⚪', color:'gray',   orden:4},
+  {key:'otro',         label:'Otro',                       short:'Otro',              emoji:'🟣', color:'purple', orden:5},
+  {key:'concluido',    label:'Concluidos',                 short:'Concluido',         emoji:'✅', color:'green',  orden:6},
+];
+// Paleta disponible
+const PALETA = [
+  {color:'red',    emoji:'🔴', nombre:'Rojo'},
+  {color:'amber',  emoji:'🟡', nombre:'Ámbar'},
+  {color:'blue',   emoji:'🔵', nombre:'Azul'},
+  {color:'green',  emoji:'🟢', nombre:'Verde'},
+  {color:'purple', emoji:'🟣', nombre:'Morado'},
+  {color:'gray',   emoji:'⚪', nombre:'Gris'},
+];
+let cats = [];   // TODAS las categorías (vienen de Supabase)
+
+function allCats() {
+  return [...cats].sort((a,b)=>(a.orden||99)-(b.orden||99));
+}
+function getCat(key) {
+  return cats.find(c=>c.key===key) || {key, label:key, short:key, emoji:'⚫', color:'gray'};
+}
+// Categoría a la que se reasignan los asuntos si borras la suya
+function fallbackCat(excluir) {
+  const c = allCats().find(x=>x.key!==excluir);
+  return c ? c.key : null;
+}
+
+async function loadCategorias() {
+  try {
+    let rows = await sbFetch(CAT_TABLE + '?order=orden.asc');
+    // Primera vez: sembrar las categorías base
+    if (!rows || rows.length === 0) {
+      try {
+        await sbFetch(CAT_TABLE, { method:'POST', prefer:'return=minimal', body: JSON.stringify(CATS_SEED) });
+        rows = await sbFetch(CAT_TABLE + '?order=orden.asc');
+      } catch(e) { console.error('No se pudieron sembrar categorías:', e); }
+    }
+    cats = (rows && rows.length) ? rows.map(r=>({...r, orden: r.orden ?? 99})) : [...CATS_SEED];
+  } catch(e) {
+    console.error('No se pudieron cargar categorías:', e);
+    cats = [...CATS_SEED];   // respaldo local para no romper la app
+  }
+}
+let pendingDeleteId = null;
+let editingId = null;
+const TODAY = new Date().toISOString().slice(0,10);
+const CHECKED_KEY = 'asuntos_checks_' + TODAY;   // se resetea automáticamente cada día
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  LOGIN
+// ══════════════════════════════════════════════════════════════════════════════
+function doLogin() {
+  const val = document.getElementById('pwd-input').value;
+  if (val === APP_PASSWORD) {
+    sessionStorage.setItem('auth', '1');
+    document.getElementById('login-screen').style.display = 'none';
+    document.getElementById('app-screen').style.display = 'block';
+    init();
+  } else {
+    document.getElementById('login-err').textContent = 'Contraseña incorrecta.';
+    document.getElementById('pwd-input').value = '';
+    document.getElementById('pwd-input').focus();
+  }
+}
+function doLogout() {
+  sessionStorage.removeItem('auth');
+  location.reload();
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  SUPABASE — helpers
+// ══════════════════════════════════════════════════════════════════════════════
+function setSyncState(state) {  // 'ok' | 'syncing' | 'error'
+  const d = document.getElementById('sync-dot');
+  d.className = 'sync-dot' + (state !== 'ok' ? ' ' + state : '');
+  d.title = {ok:'Sincronizado', syncing:'Guardando...', error:'Error de conexión'}[state];
+}
+
+async function sbFetch(path, opts={}) {
+  const { prefer, headers: extraHeaders, ...fetchOpts } = opts;
+  const res = await fetch(SUPABASE_URL + '/rest/v1/' + path, {
+    headers: {
+      'apikey': SUPABASE_KEY,
+      'Authorization': 'Bearer ' + SUPABASE_KEY,
+      'Content-Type': 'application/json',
+      'Prefer': prefer || 'return=representation',
+      ...(extraHeaders || {})
+    },
+    ...fetchOpts
+  });
+  if (!res.ok) throw new Error(await res.text());
+  const txt = await res.text();
+  return txt ? JSON.parse(txt) : null;
+}
+
+async function loadCasosFromDB() {
+  setSyncState('syncing');
+  try {
+    const rows = await sbFetch('asuntos?order=sort_order.asc,created_at.asc');
+    if (!rows || rows.length === 0) {
+      // Primera vez: insertar datos base
+      await sbFetch('asuntos', {
+        method: 'POST',
+        prefer: 'return=minimal',
+        body: JSON.stringify(casosBase.map((c, i) => ({...c, sort_order: i, otroDesc: undefined, otro_desc: c.otro_desc || '', operadores: c.operadores || '', nota: c.nota || ''})))
+      });
+      casos = casosBase.map((c,i) => ({...c, sort_order: i}));
+    } else {
+      casos = rows;
+    }
+    setSyncState('ok');
+  } catch(e) {
+    console.error(e);
+    setSyncState('error');
+    // Fallback a datos locales si falla la conexión
+    casos = casosBase.map(c => ({...c}));
+  }
+}
+
+async function upsertCaso(c) {
+  setSyncState('syncing');
+  try {
+    await sbFetch('asuntos?id=eq.' + encodeURIComponent(c.id), {
+      method: 'PATCH',
+      prefer: 'return=minimal',
+      body: JSON.stringify(c)
+    });
+    setSyncState('ok');
+  } catch(e) { console.error(e); setSyncState('error'); }
+}
+
+async function insertCaso(c) {
+  setSyncState('syncing');
+  try {
+    await sbFetch('asuntos', {
+      method: 'POST',
+      prefer: 'return=minimal',
+      body: JSON.stringify(c)
+    });
+    setSyncState('ok');
+  } catch(e) { console.error(e); setSyncState('error'); }
+}
+
+async function deleteCasoFromDB(id) {
+  setSyncState('syncing');
+  try {
+    await sbFetch('asuntos?id=eq.' + encodeURIComponent(id), {
+      method: 'DELETE',
+      prefer: 'return=minimal'
+    });
+    setSyncState('ok');
+  } catch(e) { console.error(e); setSyncState('error'); }
+}
+
+// Checks — guardados en localStorage por día (no en Supabase, son personales)
+function loadChecks() {
+  try { checked = JSON.parse(localStorage.getItem(CHECKED_KEY) || '{}'); } catch(e) { checked = {}; }
+}
+function saveChecks() {
+  try { localStorage.setItem(CHECKED_KEY, JSON.stringify(checked)); } catch(e) {}
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  INIT
+// ══════════════════════════════════════════════════════════════════════════════
+async function init() {
+  document.getElementById('today-date').textContent = new Date().toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'});
+  loadChecks();
+  await loadCategorias();
+  await loadCasosFromDB();
+  renderFilterBar();
+  renderStatusSelect();
+  render();
+}
+
+// Reconstruye la barra de filtros con las categorías actuales
+function renderFilterBar() {
+  const cont = document.querySelector('.filters');
+  if (!cont) return;
+  let html = `<button class="filter-btn ${activeFilter==='todos'?'active':''}" onclick="setFilter('todos',this)">Todos</button>`;
+  allCats().forEach(c => {
+    html += `<button class="filter-btn ${activeFilter===c.key?'active':''}" onclick="setFilter('${c.key}',this)">${c.emoji} ${esc(c.short)}</button>`;
+  });
+  html += `<button class="filter-btn cat-manage-btn" onclick="openCatModal()" title="Administrar categorías"><i class="ti ti-settings"></i></button>`;
+  cont.innerHTML = html;
+}
+
+// Reconstruye el <select> de estado del modal de asuntos
+function renderStatusSelect() {
+  const sel = document.getElementById('f-status');
+  if (!sel) return;
+  const actual = sel.value;
+  sel.innerHTML = allCats().map(c =>
+    `<option value="${c.key}" ${c.key==='cumplimiento'?'selected':''}>${c.emoji} ${esc(c.short)}</option>`).join('');
+  if (actual && allCats().some(c=>c.key===actual)) sel.value = actual;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  MODAL
+// ══════════════════════════════════════════════════════════════════════════════
+function toggleOtroField() {
+  document.getElementById('otro-field').classList.toggle('hidden', document.getElementById('f-status').value !== 'otro');
+}
+// Llena el <select> de tipo de asunto (usa la misma lista TIPOS del monitoreo)
+function renderTipoSelect() {
+  const sel = document.getElementById('f-tipo');
+  if (!sel) return;
+  const actual = sel.value;
+  sel.innerHTML = '<option value="">— Sin especificar —</option>' +
+    TIPOS.map(t => `<option value="${esc(t)}">${esc(t)}</option>`).join('');
+  if (actual) sel.value = actual;
+}
+
+function openModal() {
+  editingId = null;
+  document.getElementById('modal-heading').textContent = 'Nuevo asunto';
+  document.getElementById('modal-icon').className = 'ti ti-file-plus';
+  document.getElementById('modal-save-btn').textContent = 'Agregar asunto';
+  ['f-exp','f-nombre','f-circuito','f-obs','f-url','f-carpeta','f-otro-desc','f-operadores','f-nota'].forEach(id => document.getElementById(id).value = '');
+  renderTipoSelect();
+  document.getElementById('f-tipo').value = '';
+  document.getElementById('f-status').value = 'cumplimiento';
+  document.getElementById('otro-field').classList.add('hidden');
+  document.getElementById('modal-overlay').classList.remove('hidden');
+  document.getElementById('f-exp').focus();
+}
+function openEditModal(id) {
+  const c = casos.find(x => x.id === id); if (!c) return;
+  editingId = id;
+  document.getElementById('modal-heading').textContent = 'Editar asunto';
+  document.getElementById('modal-icon').className = 'ti ti-edit';
+  document.getElementById('modal-save-btn').textContent = 'Guardar cambios';
+  document.getElementById('f-exp').value      = c.exp||'';
+  document.getElementById('f-nombre').value   = c.nombre||'';
+  document.getElementById('f-circuito').value = c.circuito||'';
+  renderTipoSelect();
+  document.getElementById('f-tipo').value    = c.tipo||'';
+  document.getElementById('f-status').value   = c.status||'cumplimiento';
+  document.getElementById('f-obs').value      = c.obs||'';
+  document.getElementById('f-url').value      = c.url||'';
+  document.getElementById('f-carpeta').value  = c.carpeta||'';
+  document.getElementById('f-otro-desc').value= c.otro_desc||'';
+  document.getElementById('f-operadores').value= c.operadores||'';
+  document.getElementById('f-nota').value= c.nota||'';
+  document.getElementById('otro-field').classList.toggle('hidden', c.status !== 'otro');
+  document.getElementById('modal-overlay').classList.remove('hidden');
+  document.getElementById('f-exp').focus();
+}
+function closeModal() { document.getElementById('modal-overlay').classList.add('hidden'); editingId = null; }
+function closeModalIfOutside(e) { if (e.target===document.getElementById('modal-overlay')) closeModal(); }
+
+async function saveForm() {
+  const exp    = document.getElementById('f-exp').value.trim();
+  const nombre = document.getElementById('f-nombre').value.trim();
+  if (!exp||!nombre) { alert('El expediente y el nombre son obligatorios.'); return; }
+  const status = document.getElementById('f-status').value;
+  const data = {
+    exp, nombre,
+    circuito:   document.getElementById('f-circuito').value.trim(),
+    tipo:       document.getElementById('f-tipo').value,
+    status,
+    obs:        document.getElementById('f-obs').value.trim(),
+    url:        document.getElementById('f-url').value.trim(),
+    carpeta:    document.getElementById('f-carpeta').value.trim(),
+    otro_desc:  status==='otro' ? document.getElementById('f-otro-desc').value.trim() : '',
+    operadores: document.getElementById('f-operadores').value.trim(),
+    nota:       document.getElementById('f-nota').value.trim(),
+  };
+  if (editingId) {
+    const idx = casos.findIndex(x => x.id===editingId);
+    if (idx !== -1) { casos[idx] = {...casos[idx], ...data}; await upsertCaso(casos[idx]); }
+  } else {
+    const nuevo = {id:'u'+Date.now(), sort_order: Date.now(), ...data};
+    casos.unshift(nuevo);
+    await insertCaso(nuevo);
+  }
+  closeModal(); render();
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  ELIMINAR
+// ══════════════════════════════════════════════════════════════════════════════
+function askDelete(id, nombre, e) {
+  e.stopPropagation(); pendingDeleteId = id;
+  document.getElementById('confirm-name').textContent = nombre;
+  document.getElementById('confirm-overlay').classList.remove('hidden');
+}
+function closeConfirm() { pendingDeleteId=null; document.getElementById('confirm-overlay').classList.add('hidden'); }
+function closeConfirmIfOutside(e) { if(e.target===document.getElementById('confirm-overlay')) closeConfirm(); }
+async function confirmDelete() {
+  if (!pendingDeleteId) return;
+  casos = casos.filter(c => c.id !== pendingDeleteId);
+  delete checked[pendingDeleteId];
+  await deleteCasoFromDB(pendingDeleteId);
+  saveChecks(); closeConfirm(); render();
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  CHECKS
+// ══════════════════════════════════════════════════════════════════════════════
+function resetChecks() { checked={}; saveChecks(); render(); }
+function toggleCheck(id) { checked[id]=!checked[id]; saveChecks(); render(); }
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  RENDER
+// ══════════════════════════════════════════════════════════════════════════════
+function togglePanel(id, e) {
+  if(e) e.stopPropagation();
+  const panel = document.getElementById('panel-'+id);
+  const row   = document.getElementById('row-'+id);
+  if(!panel) return;
+  const isOpen = panel.classList.toggle('open');
+  if(row) row.classList.toggle('expanded', isOpen);
+}
+
+function toggleResumen(id, e) {
+  if(e) e.stopPropagation();
+  const body = document.getElementById(id);
+  if(!body) return;
+  const isOpen = body.classList.toggle('hidden');
+  const casoId = id.replace('resumen-','');
+  const chev = document.getElementById('chev-'+casoId);
+  if(chev) chev.style.transform = isOpen ? '' : 'rotate(90deg)';
+}
+
+function setFilter(f,btn) {
+  activeFilter=f;
+  document.querySelectorAll('.filter-btn').forEach(b=>b.classList.remove('active'));
+  if(btn) btn.classList.add('active');
+  render();
+}
+
+function esc(s){return String(s||'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+
+// La última categoría (por orden) se considera "cerrada": no cuenta como activo
+function catCerrada() {
+  const list = allCats();
+  return list.length ? list[list.length-1].key : null;
+}
+
+function updateStats() {
+  const cerrada = catCerrada();
+  const activos = casos.filter(c => c.status !== cerrada);
+  const primeras4 = allCats().slice(0, 4);
+
+  // Construir las tarjetas: las 4 primeras categorías + Total activos
+  const grid = document.getElementById('summary-grid');
+  if (grid) {
+    let html = primeras4.map(cat => {
+      const n = casos.filter(c => c.status === cat.key).length;
+      return `<div class="stat-card">
+        <div class="stat-label">${esc(cat.label)}</div>
+        <div class="stat-num n-${cat.color}">${n}</div>
+      </div>`;
+    }).join('');
+    html += `<div class="stat-card">
+      <div class="stat-label">Total activos</div>
+      <div class="stat-num total">${activos.length}</div>
+    </div>`;
+    grid.innerHTML = html;
+    // Ajustar columnas según cuántas tarjetas haya
+    grid.style.gridTemplateColumns = `repeat(${primeras4.length + 1}, 1fr)`;
+  }
+
+  const total = activos.length, done = activos.filter(c => checked[c.id]).length;
+  const pct = total ? Math.round(done/total*100) : 0;
+  document.getElementById('prog-text').textContent = done + ' de ' + total + ' revisados hoy';
+  document.getElementById('prog-fill').style.width = pct + '%';
+}
+
+function statusLabel(s){ return getCat(s).short; }
+
+function render() {
+  updateStats();
+  const filtered = activeFilter==='todos' ? casos : casos.filter(c=>c.status===activeFilter);
+  const list = document.getElementById('case-list');
+  if(!filtered.length){list.innerHTML='<div class="empty-msg">Sin asuntos con este filtro</div>';return;}
+  const cats = allCats();
+  const order = cats.map(c=>c.key);
+  const groups={};
+  filtered.forEach(c=>{if(!groups[c.status])groups[c.status]=[];groups[c.status].push(c);});
+  // Incluir cualquier status huérfano que no esté en las categorías
+  Object.keys(groups).forEach(k=>{ if(!order.includes(k)) order.push(k); });
+  let html='';
+  order.forEach(s=>{
+    if(!groups[s]) return;
+    const cat = getCat(s);
+    if(activeFilter==='todos') html+='<div class="section-title">'+cat.emoji+' '+esc(cat.label)+'</div>';
+    groups[s].forEach(c=>{
+      const isDone=!!checked[c.id];
+      const obsText=(c.status==='otro'&&c.otro_desc)?c.otro_desc:(c.obs||'');
+      const link=c.url
+        ?'<a class="ext-link" href="'+esc(c.url)+'" target="_blank" onclick="event.stopPropagation()"><i class="ti ti-external-link"></i></a>'
+        :'<span style="width:20px;display:inline-block"></span>';
+      const hasPanel = !!(c.operadores || c.nota);
+      html+='<div class="case-wrap" id="wrap-'+c.id+'">'
+        +'<div class="case-row'+(isDone?' checked':'')+'" id="row-'+c.id+'">'
+          +'<div class="case-check'+(isDone?' done':'')+'" onclick="toggleCheck(\''+c.id+'\')" title="Marcar revisado"><i class="ti ti-check check-icon"></i></div>'
+          +'<div class="case-info" onclick="toggleCheck(\''+c.id+'\')">'
+            +'<div class="case-exp">'+esc(c.exp)+'</div>'
+            +'<div class="case-name">'+esc(c.nombre)+'</div>'
+            +'<div class="case-circuit">'+esc(c.circuito)+'</div>'
+          +'</div>'
+          +'<span class="status-badge s-'+getCat(c.status).color+'">'+esc(statusLabel(c.status))+'</span>'
+          +'<div class="case-obs" title="'+esc(obsText)+'">'+esc(obsText)+'</div>'
+          +link
+          +(c.carpeta?'<a class="carpeta-link" href="'+esc(c.carpeta)+'" target="_blank" onclick="event.stopPropagation()" title="Abrir carpeta en Drive"><i class="ti ti-folder"></i></a>':'<span style="width:20px;display:inline-block"></span>')
+          +'<div class="row-actions">'
+            +(hasPanel?'<button class="expand-btn" onclick="togglePanel(\''+c.id+'\',event)" title="Ver detalle"><i class="ti ti-chevron-down"></i></button>':'')
+            +'<button class="edit-btn" onclick="openEditModal(\''+c.id+'\');event.stopPropagation()" title="Editar"><i class="ti ti-edit"></i></button>'
+            +'<button class="del-btn" onclick="askDelete(\''+c.id+'\',\''+esc(c.nombre)+'\',event)" title="Eliminar"><i class="ti ti-trash"></i></button>'
+          +'</div>'
+        +'</div>'
+        +(hasPanel
+          ?'<div class="case-panel" id="panel-'+c.id+'">'
+            +'<div class="panel-row">'
+              +(c.operadores
+                ?'<div class="panel-section"><div class="panel-label"><i class="ti ti-users"></i> Operadores jurisdiccionales</div>'
+                  +'<div class="panel-text operadores-text">'+esc(c.operadores)+'</div></div>'
+                :'')
+              +(c.nota
+                ?'<div class="panel-section"><div class="panel-label resumen-label" onclick="toggleResumen(\'resumen-'+c.id+'\',event)" style="cursor:pointer"><i class="ti ti-notes"></i> <strong>Resumen</strong> <i class="ti ti-chevron-right resumen-chevron" id="chev-'+c.id+'"></i></div>'
+                  +'<div class="resumen-body hidden" id="resumen-'+c.id+'"><div class="panel-text">'+esc(c.nota)+'</div></div></div>'
+                :'')
+            +'</div>'
+          +'</div>'
+          :''
+        )
+        +'</div>';
+    });
+  });
+  list.innerHTML=html;
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  ARRANQUE
+// ══════════════════════════════════════════════════════════════════════════════
+if (sessionStorage.getItem('auth') === '1') {
+  document.getElementById('login-screen').style.display='none';
+  document.getElementById('app-screen').style.display='block';
+  init();
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  MONITOREO DIARIO
+// ══════════════════════════════════════════════════════════════════════════════
+const MON_TABLE = 'monitoreo';
+
+async function loadMonitoreoByDate(fecha) {
+  try {
+    const rows = await sbFetch(MON_TABLE + '?fecha=eq.' + fecha + '&order=created_at.desc&limit=1');
+    return (rows && rows.length > 0) ? rows[0] : null;
+  } catch(e) { console.error(e); return null; }
+}
+
+async function saveMonitoreo(data) {
+  try {
+    // Upsert por fecha: borrar existente e insertar nuevo
+    await sbFetch(MON_TABLE + '?fecha=eq.' + data.fecha, { method:'DELETE', prefer:'return=minimal' });
+    await sbFetch(MON_TABLE, { method:'POST', prefer:'return=minimal', body: JSON.stringify(data) });
+    return true;
+  } catch(e) { console.error(e); return false; }
+}
+
+async function loadAllMonitoreos() {
+  try {
+    const rows = await sbFetch(MON_TABLE + '?order=fecha.desc');
+    return rows || [];
+  } catch(e) { console.error(e); return []; }
+}
+
+// ─── Doble revisión ──────────────────────────────────────────────────────────
+// El nivel se guarda en la columna "revision" de la tabla monitoreo (0, 1 o 2)
+function renderRevControl(fecha, nivel) {
+  if (nivel >= 2) {
+    return `<div class="rev-done"><i class="ti ti-checks"></i> <span>Doble revisión</span>
+      <button class="rev-reset" onclick="setRevision('${fecha}',0)" title="Quitar revisión">Reiniciar</button></div>`;
+  }
+  if (nivel === 1) {
+    return `<button class="rev-btn step2" onclick="setRevision('${fecha}',2)"><i class="ti ti-check"></i> Marcar 2ª revisión</button>
+      <button class="rev-reset" onclick="setRevision('${fecha}',0)" title="Quitar revisión">Reiniciar</button>`;
+  }
+  return `<button class="rev-btn" onclick="setRevision('${fecha}',1)"><i class="ti ti-checkbox"></i> Marcar 1ª revisión</button>`;
+}
+
+async function setRevision(fecha, nivel) {
+  try {
+    await sbFetch(MON_TABLE + '?fecha=eq.' + fecha,
+      { method:'PATCH', prefer:'return=minimal', body: JSON.stringify({ revision: nivel }) });
+    // Recargar y re-renderizar la vista para que se vea el cambio
+    const mon = await loadMonitoreoByDate(fecha);
+    renderMonitoreoView(mon, fecha);
+  } catch(e) { console.error(e); alert('No se pudo guardar la revisión. Intenta de nuevo.'); }
+}
+
+// ─── Constantes ─────────────────────────────────────────────────────────────
+const TIPOS = ['Amparo Directo','Amparo Indirecto','Recurso de Queja','Recurso de Revisión','Derecho de Petición','Incidente de Suspensión','Acción de Inconstitucionalidad','Controversia Constitucional','Varios','Otro'];
+const CUADERNOS = ['','Principal','De pruebas','Incidental','De amparo','Auxiliar','Otro'];
+const SECCIONES = [
+  {key:'electoral', label:'Electoral', icon:'ti-building-bank', lista:false},
+  {key:'scjn',      label:'SCJN',      icon:'ti-gavel',         lista:true},
+  {key:'amparo',    label:'Amparo',    icon:'ti-file-text',     lista:false},
+];
+
+// Estado del formulario en memoria
+let monState = null;
+let monIdx = 0;
+
+// ─── Vista de lectura ───────────────────────────────────────────────────────
+async function openMonitoreoView() {
+  const today = new Date().toISOString().slice(0,10);
+  const mon = await loadMonitoreoByDate(today);
+  renderMonitoreoView(mon, today);
+  document.getElementById('mon-view-overlay').classList.remove('hidden');
+}
+function closeMonitoreoView() {
+  document.getElementById('mon-view-overlay').classList.add('hidden');
+}
+
+function renderMonitoreoView(mon, fecha) {
+  const fmt = (v) => (v && String(v).trim()) ? esc(v) : '<span class="mon-view-empty">Nada publicado</span>';
+  const fmtDate = (d) => d ? new Date(d+'T12:00:00').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) : '';
+  const fmtFecha = (d) => d ? new Date(d+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}) : '';
+  const el = document.getElementById('mon-view-modal');
+
+  if (!mon) {
+    el.innerHTML = `
+      <button class="btn-cancel" onclick="closeMonitoreoView()" style="float:right;margin-bottom:1rem">✕ Cerrar</button>
+      <h2><i class="ti ti-news"></i> Monitoreo diario</h2>
+      <div class="mon-view-date">${fmtDate(fecha)}</div>
+      <div class="nada-msg">Nada publicado hoy.</div>
+      <div class="mon-view-actions">
+        <button class="mon-edit-btn" onclick="closeMonitoreoView();openMonitoreoEdit()"><i class="ti ti-edit"></i> Llenar monitoreo</button>
+        <button class="mon-history-btn" onclick="openHistorial()"><i class="ti ti-history"></i> Ver historial</button>
+      </div>`;
+    return;
+  }
+
+  const data = typeof mon.data === 'string' ? JSON.parse(mon.data) : mon.data;
+
+  function asuntoCard(a) {
+    const rows = [
+      ['Asunto', a.asunto], ['Tipo', a.tipo], ['Juzgado', a.juzgado], ['Cuaderno', a.cuaderno],
+      ['Núm. expediente', a.exp], ['Fecha del auto', fmtFecha(a.fauto)], ['Fecha de publicación', fmtFecha(a.fpub)],
+      ['Síntesis', a.sintesis], ['Notas', a.notas]
+    ].filter(([l,v]) => v && String(v).trim());
+    if (!rows.length) return '';
+    return `<div class="mon-view-asunto">${rows.map(([l,v])=>`<div class="mon-view-row"><div class="mon-view-label">${l}</div><div class="mon-view-val">${fmt(v)}</div></div>`).join('')}</div>`;
+  }
+
+  function seccion(sec) {
+    const lista = data[sec.key+'_lista'];
+    const asuntos = (data[sec.key+'_asuntos']||[]).map(asuntoCard).filter(x=>x).join('');
+    let body = '';
+    if (sec.lista) {
+      body += `<div class="mon-view-row"><div class="mon-view-label">Última lista publicada</div><div class="mon-view-val">${lista?fmt(fmtFecha(lista)):'<span class="mon-view-empty">Nada publicado</span>'}</div></div>`;
+    }
+    body += asuntos || `<div class="mon-view-row"><div class="mon-view-label">Asuntos</div><div class="mon-view-val mon-view-empty">Nada publicado</div></div>`;
+    return `<div class="mon-view-section sec-${sec.key}"><div class="mon-view-section-header"><i class="ti ${sec.icon}"></i> ${sec.label}</div><div class="mon-view-body">${body}</div></div>`;
+  }
+
+  const nivelRev = mon.revision || 0;   // 0, 1 o 2
+
+  el.innerHTML = `
+    <button class="btn-cancel" onclick="closeMonitoreoView()" style="float:right;margin-bottom:1rem">✕ Cerrar</button>
+    <div id="mon-export-area">
+      <h2><i class="ti ti-news"></i> Monitoreo diario ${nivelRev>=2?'<span class="rev-check" title="Revisado por dos personas"><i class="ti ti-checks"></i></span>':(nivelRev===1?'<span class="rev-check partial" title="Revisado por una persona"><i class="ti ti-check"></i></span>':'')}</h2>
+      <div class="mon-view-date">${fmtDate(mon.fecha)}</div>
+      ${SECCIONES.map(seccion).join('')}
+      <div class="mon-view-section sec-otro"><div class="mon-view-section-header"><i class="ti ti-message-dots"></i> Otro</div><div class="mon-view-body"><div class="mon-view-row"><div class="mon-view-label">Notas</div><div class="mon-view-val">${fmt(data.otro_notas||'')}</div></div></div></div>
+      <div class="mon-view-section sec-resumen"><div class="mon-view-section-header"><i class="ti ti-list-details"></i> Resumen</div><div class="mon-view-body">${renderResumenView(data)}</div></div>
+    </div>
+    <div class="rev-bar">
+      ${renderRevControl(mon.fecha, nivelRev)}
+    </div>
+    <div class="mon-view-actions">
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="mon-edit-btn" onclick="closeMonitoreoView();openMonitoreoEdit()"><i class="ti ti-edit"></i> Editar monitoreo</button>
+        <button class="mon-png-btn" id="mon-png-btn" onclick="exportarMonitoreoPNG()"><i class="ti ti-photo-down"></i> Descargar PNG</button>
+      </div>
+      <button class="mon-history-btn" onclick="openHistorial()"><i class="ti ti-history"></i> Ver historial</button>
+    </div>`;
+}
+
+// ── Exportar el monitoreo de hoy como PNG ────────────────────────────────────
+async function exportarMonitoreoPNG() {
+  const area = document.getElementById('mon-export-area');
+  if (!area) return;
+  const btn = document.getElementById('mon-png-btn');
+  const original = btn.innerHTML;
+  btn.innerHTML = '<i class="ti ti-loader"></i> Generando...';
+  btn.disabled = true;
+
+  try {
+    // Fondo sólido según el tema actual (transparente se ve mal al pegarlo)
+    const fondo = getComputedStyle(document.body).backgroundColor || '#ffffff';
+    const canvas = await html2canvas(area, {
+      backgroundColor: fondo,
+      scale: 2,                 // el doble de resolución, se ve nítido
+      useCORS: true,
+      logging: false,
+      windowWidth: area.scrollWidth,
+    });
+
+    const fecha = new Date().toISOString().slice(0,10);
+    canvas.toBlob(blob => {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `monitoreo-${fecha}.png`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }, 'image/png');
+  } catch(e) {
+    console.error(e);
+    alert('No se pudo generar la imagen. Intenta de nuevo.');
+  }
+
+  btn.innerHTML = original;
+  btn.disabled = false;
+}
+
+function renderResumenView(data) {
+  const fmt = (v) => (v && String(v).trim()) ? esc(v) : '<span class="mon-view-empty">Nada publicado</span>';
+  const resumen = data.resumen || {};
+  let items = [];
+  SECCIONES.forEach(sec => {
+    (data[sec.key+'_asuntos']||[]).forEach(a => {
+      if (a.asunto && a.asunto.trim()) {
+        const label = a.asunto + (a.tipo ? ' ('+a.tipo+')' : '');
+        items.push(`<div class="mon-view-row"><div class="mon-view-label">${esc(label)}</div><div class="mon-view-val">${fmt(resumen[a.uid]||'')}</div></div>`);
+      }
+    });
+  });
+  if (!items.length) return `<div class="mon-view-row" style="grid-template-columns:1fr"><div class="mon-view-val mon-view-empty">Nada publicado</div></div>`;
+  return items.join('');
+}
+
+// ─── Formulario de edición ──────────────────────────────────────────────────
+async function openMonitoreoEdit() {
+  const today = new Date().toISOString().slice(0,10);
+  const mon = await loadMonitoreoByDate(today);
+  const data = mon ? (typeof mon.data==='string'?JSON.parse(mon.data):mon.data) : {};
+
+  // Reconstruir estado en memoria
+  // Contador grande basado en timestamp para que los uid nuevos nunca choquen con los guardados
+  monIdx = Date.now();
+  monState = { electoral:[], scjn:[], amparo:[], scjn_lista:data.scjn_lista||'', otro_notas:data.otro_notas||'', resumen:data.resumen||{} };
+  SECCIONES.forEach(sec => {
+    (data[sec.key+'_asuntos']||[]).forEach(a => {
+      const uid = sec.key + '_' + (monIdx++);
+      const rest = Object.assign({}, a);
+      const viejoUid = rest.uid;
+      delete rest.uid;
+      rest.uid = uid;
+      monState[sec.key].push(rest);
+      if (viejoUid && monState.resumen[viejoUid] !== undefined) {
+        monState.resumen[uid] = monState.resumen[viejoUid];
+        delete monState.resumen[viejoUid];
+      }
+    });
+  });
+
+  fillExpDatalist();
+  buildMonitoreoForm(today);
+  document.getElementById('mon-edit-overlay').classList.remove('hidden');
+}
+function closeMonitoreoEdit() {
+  document.getElementById('mon-edit-overlay').classList.add('hidden');
+}
+
+function buildMonitoreoForm(fecha) {
+  const fmtDate = (d) => d ? new Date(d+'T12:00:00').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) : '';
+  document.getElementById('mon-form-date').textContent = fmtDate(fecha);
+
+  let html = '';
+  SECCIONES.forEach(sec => {
+    const count = monState[sec.key].length;
+    html += `<div class="mon-section sec-${sec.key}" id="monsec-${sec.key}">
+      <div class="mon-section-header" onclick="toggleMonSection('${sec.key}')">
+        <span class="mon-sec-left"><i class="ti ${sec.icon}"></i> ${sec.label} <span class="mon-count">${count} asunto${count===1?'':'s'}</span></span>
+        <span class="mon-sec-toggle">▼</span>
+      </div>
+      <div class="mon-section-body">`;
+    if (sec.lista) {
+      html += `<div class="mon-lista-row"><label>La última lista es de</label><input type="date" id="${sec.key}_lista" value="${monState.scjn_lista||''}" onchange="monState.scjn_lista=this.value"></div>`;
+    }
+    html += `<div id="items-${sec.key}">${monState[sec.key].map((a)=>buildAsuntoCard(sec.key, a)).join('')}</div>
+      <button class="add-asunto-btn" onclick="addAsunto('${sec.key}')"><i class="ti ti-plus"></i> Agregar asunto ${sec.label.toLowerCase()}</button>
+      </div>
+    </div>`;
+  });
+
+  html += `<div class="mon-section sec-otro" id="monsec-otro">
+    <div class="mon-section-header" onclick="toggleMonSection('otro')">
+      <span class="mon-sec-left"><i class="ti ti-message-dots"></i> Otro</span>
+      <span class="mon-sec-toggle">▼</span>
+    </div>
+    <div class="mon-section-body">
+      <div class="mon-fields"><div class="mon-field" style="grid-template-columns:1fr"><label>Notas (proceso que aún no es amparo u otro asunto)</label><textarea id="otro_notas" rows="4" placeholder="Escribe aquí cualquier asunto adicional..." oninput="monState.otro_notas=this.value">${esc(monState.otro_notas||'')}</textarea></div></div>
+    </div>
+  </div>`;
+
+  html += `<div class="mon-section sec-resumen" id="monsec-resumen">
+    <div class="mon-section-header" onclick="toggleMonSection('resumen')">
+      <span class="mon-sec-left"><i class="ti ti-list-details"></i> Resumen</span>
+      <span class="mon-sec-toggle">▼</span>
+    </div>
+    <div class="mon-section-body">
+      <div id="resumen-items" class="mon-fields"></div>
+    </div>
+  </div>`;
+
+  document.getElementById('mon-form-body').innerHTML = html;
+  renderResumenInputs();
+}
+
+function toggleMonSection(key) {
+  const sec = document.getElementById('monsec-' + key);
+  if (sec) sec.classList.toggle('collapsed');
+}
+
+function buildAsuntoCard(secKey, a) {
+  const uid = a.uid;
+  const v = (k) => (a[k]||'').replace(/"/g,'&quot;');
+  const tipoOpts = TIPOS.map(t => `<option ${a.tipo===t?'selected':''}>${t}</option>`).join('');
+  const cuadOpts = CUADERNOS.map(c => `<option ${a.cuaderno===c?'selected':''}>${c}</option>`).join('');
+  const num = monState[secKey].indexOf(monState[secKey].find(x=>x.uid===uid)) + 1;
+  return `<div class="mon-asunto-block" id="item_${uid}">
+    <div class="mon-asunto-head"><span class="mon-asunto-num">Asunto ${num}</span><button class="remove-asunto-btn" onclick="removeAsunto('${secKey}','${uid}')" title="Eliminar">×</button></div>
+    <div class="mon-field-row">
+      <div class="mon-field-col"><label>Asunto</label><input type="text" id="${uid}_asunto" placeholder="Nombre o descripción" value="${v('asunto')}" oninput="updateAsunto('${secKey}','${uid}','asunto',this.value)"></div>
+      <div class="mon-field-col"><label>Tipo</label><select id="${uid}_tipo" onchange="updateAsunto('${secKey}','${uid}','tipo',this.value)">${tipoOpts}</select></div>
+    </div>
+    <div class="mon-field-row">
+      <div class="mon-field-col"><label>Juzgado</label><input type="text" id="${uid}_juzgado" placeholder="Ej. 1er TCC" value="${v('juzgado')}" oninput="updateAsunto('${secKey}','${uid}','juzgado',this.value)"></div>
+      <div class="mon-field-col"><label>Cuaderno</label><select id="${uid}_cuaderno" onchange="updateAsunto('${secKey}','${uid}','cuaderno',this.value)">${cuadOpts}</select></div>
+    </div>
+    <div class="mon-field-row3">
+      <div class="mon-field-col"><label>Núm. Expediente <span class="auto-hint" id="${uid}_hint"></span></label><input type="text" id="${uid}_exp" placeholder="981/2025" value="${v('exp')}" list="exp-list" oninput="updateAsunto('${secKey}','${uid}','exp',this.value)" onchange="autoLlenarPorExp('${secKey}','${uid}',this.value)" onblur="autoLlenarPorExp('${secKey}','${uid}',this.value)"></div>
+      <div class="mon-field-col"><label>Fecha del Auto</label><input type="date" id="${uid}_fauto" value="${v('fauto')}" onchange="updateAsunto('${secKey}','${uid}','fauto',this.value)"></div>
+      <div class="mon-field-col"><label>Fecha de Publicación</label><input type="date" id="${uid}_fpub" value="${v('fpub')}" onchange="updateAsunto('${secKey}','${uid}','fpub',this.value)"></div>
+    </div>
+    <div class="mon-field" style="grid-template-columns:1fr"><label>Síntesis (texto PJF)</label><textarea id="${uid}_sintesis" rows="3" placeholder="Pega aquí el texto de la síntesis del PJF..." oninput="updateAsunto('${secKey}','${uid}','sintesis',this.value)">${esc(a.sintesis||'')}</textarea></div>
+    <div class="mon-field" style="grid-template-columns:1fr"><label>Notas (comentario propio)</label><textarea id="${uid}_notas" rows="2" placeholder="Tu comentario sobre este asunto..." oninput="updateAsunto('${secKey}','${uid}','notas',this.value)">${esc(a.notas||'')}</textarea></div>
+  </div>`;
+}
+
+function addAsunto(secKey) {
+  const uid = secKey + '_' + (monIdx++);
+  monState[secKey].push({uid, tipo: TIPOS[0]});
+  const container = document.getElementById('items-' + secKey);
+  if (container) {
+    const temp = document.createElement('div');
+    temp.innerHTML = buildAsuntoCard(secKey, monState[secKey][monState[secKey].length-1]);
+    container.appendChild(temp.firstElementChild);
+  }
+  const sec = document.getElementById('monsec-' + secKey);
+  if (sec) {
+    const cnt = sec.querySelector('.mon-count');
+    const n = monState[secKey].length;
+    if (cnt) cnt.textContent = n + ' asunto' + (n===1?'':'s');
+  }
+  renderResumenInputs();
+}
+
+function removeAsunto(secKey, uid) {
+  monState[secKey] = monState[secKey].filter(a => a.uid !== uid);
+  delete monState.resumen[uid];
+  const block = document.getElementById('item_' + uid);
+  if (block) block.remove();
+  const container = document.getElementById('items-' + secKey);
+  if (container) {
+    container.querySelectorAll('.mon-asunto-num').forEach((el, i) => { el.textContent = 'Asunto ' + (i+1); });
+  }
+  const sec = document.getElementById('monsec-' + secKey);
+  if (sec) {
+    const cnt = sec.querySelector('.mon-count');
+    const n = monState[secKey].length;
+    if (cnt) cnt.textContent = n + ' asunto' + (n===1?'':'s');
+  }
+  renderResumenInputs();
+}
+
+function updateAsunto(secKey, uid, field, value) {
+  const a = monState[secKey].find(x => x.uid === uid);
+  if (a) a[field] = value;
+  if (field === 'asunto' || field === 'tipo') renderResumenInputs();
+}
+
+// ── Autocompletado por número de expediente ──────────────────────────────────
+// Normaliza para comparar: quita puntos, espacios extra y mayúsculas
+function normExp(s) {
+  return (s||'').toLowerCase().replace(/[.\s]/g,'').trim();
+}
+
+function buscarCasoPorExp(exp) {
+  const objetivo = normExp(exp);
+  if (!objetivo) return null;
+  // Coincidencia exacta primero
+  let hit = casos.find(c => normExp(c.exp) === objetivo);
+  if (hit) return hit;
+  // Si no, buscar por el número base (ej. "981/2025" dentro de "A.I. 981/2025")
+  hit = casos.find(c => {
+    const ce = normExp(c.exp);
+    return ce.endsWith(objetivo) || objetivo.endsWith(ce);
+  });
+  return hit || null;
+}
+
+function autoLlenarPorExp(secKey, uid, exp) {
+  const a = monState[secKey].find(x => x.uid === uid);
+  if (!a) return;
+  const hint = document.getElementById(uid + '_hint');
+  const caso = buscarCasoPorExp(exp);
+
+  if (!caso) {
+    if (hint) { hint.textContent = ''; hint.className = 'auto-hint'; }
+    return;
+  }
+
+  // Solo rellenar los campos que estén vacíos (no pisar lo que el usuario ya escribió)
+  const campoAsunto  = document.getElementById(uid + '_asunto');
+  const campoJuzgado = document.getElementById(uid + '_juzgado');
+  const campoTipo    = document.getElementById(uid + '_tipo');
+  let llenados = [];
+
+  if (campoAsunto && !campoAsunto.value.trim() && caso.nombre) {
+    campoAsunto.value = caso.nombre;
+    a.asunto = caso.nombre;
+    llenados.push('asunto');
+  }
+  if (campoJuzgado && !campoJuzgado.value.trim() && caso.circuito) {
+    campoJuzgado.value = caso.circuito;
+    a.juzgado = caso.circuito;
+    llenados.push('juzgado');
+  }
+  if (campoTipo && caso.tipo && TIPOS.includes(caso.tipo)) {
+    // El select siempre trae un valor por defecto, así que solo lo cambiamos
+    // si el usuario no lo tocó (sigue en el primer tipo de la lista)
+    if (!a.tipo || a.tipo === TIPOS[0]) {
+      campoTipo.value = caso.tipo;
+      a.tipo = caso.tipo;
+      llenados.push('tipo');
+    }
+  }
+
+  if (hint) {
+    hint.textContent = llenados.length ? '✓ autocompletado' : '✓ en el sistema';
+    hint.className = 'auto-hint ok';
+  }
+  if (llenados.includes('asunto') || llenados.includes('tipo')) renderResumenInputs();
+}
+
+// Llena el datalist con los expedientes del sistema
+function fillExpDatalist() {
+  const dl = document.getElementById('exp-list');
+  if (!dl) return;
+  dl.innerHTML = casos.map(c => `<option value="${esc(c.exp)}">${esc(c.nombre)}</option>`).join('');
+}
+
+function refreshSection(secKey) {
+  const container = document.getElementById('items-' + secKey);
+  if (container) container.innerHTML = monState[secKey].map(a=>buildAsuntoCard(secKey,a)).join('');
+  const sec = document.getElementById('monsec-' + secKey);
+  if (sec) {
+    const cnt = sec.querySelector('.mon-count');
+    const n = monState[secKey].length;
+    if (cnt) cnt.textContent = n + ' asunto' + (n===1?'':'s');
+  }
+}
+
+function renderResumenInputs() {
+  const container = document.getElementById('resumen-items');
+  if (!container) return;
+  // Guardar valores actuales de los textareas
+  container.querySelectorAll('textarea[data-uid]').forEach(t => { monState.resumen[t.dataset.uid] = t.value; });
+
+  let items = [];
+  SECCIONES.forEach(sec => {
+    monState[sec.key].forEach(a => {
+      if (a.asunto && a.asunto.trim()) {
+        const label = a.asunto + (a.tipo ? ' ('+a.tipo+')' : '');
+        items.push({uid:a.uid, label});
+      }
+    });
+  });
+
+  if (!items.length) {
+    container.innerHTML = '<div class="resumen-empty">Los asuntos aparecerán aquí automáticamente cuando los agregues arriba.</div>';
+    return;
+  }
+
+  container.innerHTML = items.map(it => `
+    <div class="resumen-item">
+      <div class="resumen-item-label">${esc(it.label)}</div>
+      <textarea data-uid="${it.uid}" rows="2" placeholder="Escribe aquí el resumen de este asunto..." oninput="monState.resumen['${it.uid}']=this.value">${esc(monState.resumen[it.uid]||'')}</textarea>
+    </div>`).join('');
+}
+
+function getVal(id) {
+  const el = document.getElementById(id);
+  return el ? el.value.trim() : '';
+}
+
+async function saveMonitoreoForm() {
+  const today = new Date().toISOString().slice(0,10);
+  // Guardar textareas de resumen al estado
+  document.querySelectorAll('#resumen-items textarea[data-uid]').forEach(t => { monState.resumen[t.dataset.uid] = t.value; });
+
+  const data = { scjn_lista: monState.scjn_lista||'', otro_notas: getVal('otro_notas'), resumen: {} };
+  SECCIONES.forEach(sec => {
+    data[sec.key+'_asuntos'] = monState[sec.key].map(a => ({
+      uid:a.uid, asunto:a.asunto||'', tipo:a.tipo||'', juzgado:a.juzgado||'', cuaderno:a.cuaderno||'',
+      exp:a.exp||'', fauto:a.fauto||'', fpub:a.fpub||'', sintesis:a.sintesis||'', notas:a.notas||''
+    }));
+    if (sec.lista) data[sec.key+'_lista'] = monState.scjn_lista||'';
+  });
+  // resumen solo para asuntos con nombre
+  SECCIONES.forEach(sec => {
+    monState[sec.key].forEach(a => { if (a.asunto && a.asunto.trim()) data.resumen[a.uid] = monState.resumen[a.uid]||''; });
+  });
+
+  const btn = document.getElementById('mon-save-btn');
+  btn.textContent = 'Guardando...';
+  btn.disabled = true;
+  const ok = await saveMonitoreo({ fecha: today, data: JSON.stringify(data) });
+  btn.textContent = 'Guardar';
+  btn.disabled = false;
+
+  if (ok) { closeMonitoreoEdit(); openMonitoreoView(); }
+  else alert('Error al guardar. Intenta de nuevo.');
+}
+
+// ─── Historial ──────────────────────────────────────────────────────────────
+async function openHistorial() {
+  const rows = await loadAllMonitoreos();
+  renderHistorial(rows);
+  document.getElementById('hist-overlay').classList.remove('hidden');
+}
+function closeHistorial() {
+  document.getElementById('hist-overlay').classList.add('hidden');
+}
+
+function renderHistorial(rows) {
+  const fmtDate = (d) => d ? new Date(d+'T12:00:00').toLocaleDateString('es-MX',{weekday:'long',day:'numeric',month:'long',year:'numeric'}) : d;
+  const fmtFecha = (d) => d ? new Date(d+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}) : '';
+  const fmt = (v) => (v && String(v).trim()) ? esc(v) : '<em style="color:var(--text3)">Nada publicado</em>';
+  const el = document.getElementById('hist-body');
+
+  if (!rows.length) { el.innerHTML = '<div class="nada-msg">No hay monitoreos guardados aún.</div>'; return; }
+
+  el.innerHTML = rows.map((mon,i) => {
+    const data = typeof mon.data==='string'?JSON.parse(mon.data):mon.data;
+    let secHtml = SECCIONES.map(sec => {
+      const asuntos = (data[sec.key+'_asuntos']||[]).filter(a=>a.asunto&&a.asunto.trim());
+      const lista = sec.lista && data[sec.key+'_lista'] ? `<div class="mon-view-row"><div class="mon-view-label">Última lista</div><div class="mon-view-val">${fmt(fmtFecha(data[sec.key+'_lista']))}</div></div>` : '';
+      const items = asuntos.length
+        ? asuntos.map(a=>`<div class="mon-view-asunto">${[['Asunto',a.asunto],['Tipo',a.tipo],['Juzgado',a.juzgado],['Núm. exp.',a.exp],['Síntesis',a.sintesis],['Notas',a.notas]].filter(([l,v])=>v&&v.trim()).map(([l,v])=>`<div class="mon-view-row"><div class="mon-view-label">${l}</div><div class="mon-view-val">${fmt(v)}</div></div>`).join('')}</div>`).join('')
+        : `<div class="mon-view-row"><div class="mon-view-label">Asuntos</div><div class="mon-view-val mon-view-empty">Nada publicado</div></div>`;
+      return `<br><strong>${sec.label}</strong>${lista}${items}`;
+    }).join('');
+
+    return `<div class="hist-entry">
+      <div class="hist-entry-header" onclick="toggleHistEntry(${i})"><span>${fmtDate(mon.fecha)} ${(mon.revision||0)>=2?'<i class="ti ti-checks" style="color:var(--green-text)" title="Doble revisión"></i>':''}</span><i class="ti ti-chevron-down" id="hist-chev-${i}"></i></div>
+      <div class="hist-entry-body" id="hist-body-${i}">
+        ${secHtml}
+        <br><strong>Otro</strong>
+        <div class="mon-view-row"><div class="mon-view-label">Notas</div><div class="mon-view-val">${fmt(data.otro_notas||'')}</div></div>
+        <br><strong>Resumen</strong>
+        ${renderResumenView(data)}
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function toggleHistEntry(i) {
+  const body = document.getElementById('hist-body-' + i);
+  const chev = document.getElementById('hist-chev-' + i);
+  body.classList.toggle('open');
+  if(chev) chev.style.transform = body.classList.contains('open') ? 'rotate(180deg)' : '';
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  TASK TRACKER
+// ══════════════════════════════════════════════════════════════════════════════
+const TASK_TABLE = 'tareas';
+let tareas = [];
+
+const STATUS_LABELS = { incompleto:'Incompleto', revision:'En revisión', completado:'Completado', espera:'En espera' };
+const STATUS_CLASS = { incompleto:'ts-incompleto', revision:'ts-revision', completado:'ts-completado', espera:'ts-espera' };
+
+async function loadTareas() {
+  try {
+    const rows = await sbFetch(TASK_TABLE + '?order=worker.asc,orden.asc,created_at.desc');
+    tareas = rows || [];
+  } catch(e) { console.error(e); tareas = []; }
+}
+
+async function openTaskTracker() {
+  document.getElementById('task-overlay').classList.remove('hidden');
+  document.getElementById('task-groups').innerHTML = '<div class="task-empty">Cargando...</div>';
+  await loadTareas();
+  // Precargar fecha de asignación con hoy
+  document.getElementById('t-asignacion').value = new Date().toISOString().slice(0,10);
+  fillDatalists();
+  renderTasks();
+}
+
+function closeTaskTracker() {
+  document.getElementById('task-overlay').classList.add('hidden');
+}
+
+function fillDatalists() {
+  // Lista de asuntos existentes
+  const asuntoList = document.getElementById('asunto-list');
+  asuntoList.innerHTML = casos.map(c => `<option value="${esc(c.nombre)}">`).join('');
+  // Lista de trabajadores ya usados
+  const workers = [...new Set(tareas.map(t => t.worker).filter(Boolean))];
+  document.getElementById('worker-list').innerHTML = workers.map(w => `<option value="${esc(w)}">`).join('');
+}
+
+async function addTask() {
+  const worker = document.getElementById('t-worker').value.trim();
+  const desc = document.getElementById('t-desc').value.trim();
+  const asunto = document.getElementById('t-asunto').value.trim();
+  const asignacion = document.getElementById('t-asignacion').value;
+  const entrega = document.getElementById('t-entrega').value;
+  const status = document.getElementById('t-status').value;
+  const notas = document.getElementById('t-notas').value.trim();
+
+  if (!worker) { alert('Escribe el nombre del trabajador.'); return; }
+  if (!desc) { alert('Escribe la descripción de la tarea.'); return; }
+
+  // La nueva tarea va al final de la lista de ese trabajador
+  const delWorker = tareas.filter(t => t.worker === worker);
+  const maxOrden = delWorker.reduce((m,t)=>Math.max(m, t.orden ?? 0), 0);
+  const nueva = { worker, descripcion:desc, asunto, asignacion:asignacion||null, entrega:entrega||null, status, notas, orden: maxOrden + 1 };
+  try {
+    const res = await sbFetch(TASK_TABLE, { method:'POST', body: JSON.stringify(nueva) });
+    if (res && res[0]) tareas.push(res[0]);
+    document.getElementById('t-desc').value = '';
+    document.getElementById('t-asunto').value = '';
+    document.getElementById('t-entrega').value = '';
+    document.getElementById('t-status').value = 'incompleto';
+    document.getElementById('t-notas').value = '';
+    fillDatalists();
+    renderTasks();
+  } catch(e) { console.error(e); alert('Error al agregar la tarea. Intenta de nuevo.'); }
+}
+
+async function updateTaskStatus(id, status) {
+  try {
+    await sbFetch(TASK_TABLE + '?id=eq.' + id, { method:'PATCH', prefer:'return=minimal', body: JSON.stringify({status}) });
+    const t = tareas.find(x => x.id === id);
+    if (t) t.status = status;
+    renderTasks();
+  } catch(e) { console.error(e); alert('Error al actualizar el estatus.'); }
+}
+
+async function deleteTask(id) {
+  if (!confirm('¿Eliminar esta tarea?')) return;
+  try {
+    await sbFetch(TASK_TABLE + '?id=eq.' + id, { method:'DELETE', prefer:'return=minimal' });
+    tareas = tareas.filter(t => t.id !== id);
+    renderTasks();
+  } catch(e) { console.error(e); alert('Error al eliminar la tarea.'); }
+}
+
+function toggleTaskNotes(id) {
+  const panel = document.getElementById('notes-panel-' + id);
+  if (panel) panel.classList.toggle('open');
+}
+
+async function saveTaskNotes(id) {
+  const ta = document.getElementById('notes-ta-' + id);
+  if (!ta) return;
+  const notas = ta.value.trim();
+  const btn = document.getElementById('notes-save-' + id);
+  if (btn) { btn.textContent = 'Guardando...'; btn.disabled = true; }
+  try {
+    await sbFetch(TASK_TABLE + '?id=eq.' + id, { method:'PATCH', prefer:'return=minimal', body: JSON.stringify({notas}) });
+    const t = tareas.find(x => x.id === id);
+    if (t) t.notas = notas;
+    renderTasks();
+  } catch(e) { console.error(e); alert('Error al guardar las notas.'); if(btn){btn.textContent='Guardar notas';btn.disabled=false;} }
+}
+
+function fmtTaskDate(d) {
+  if (!d) return '—';
+  return new Date(d + 'T12:00:00').toLocaleDateString('es-MX', {day:'numeric', month:'short', year:'numeric'});
+}
+
+function renderTasks() {
+  const container = document.getElementById('task-groups');
+  if (!tareas.length) {
+    container.innerHTML = '<div class="task-empty">No hay tareas registradas. Agrega la primera arriba.</div>';
+    return;
+  }
+  // Agrupar por trabajador
+  const groups = {};
+  tareas.forEach(t => { (groups[t.worker] = groups[t.worker] || []).push(t); });
+  const workers = Object.keys(groups).sort((a,b)=>a.localeCompare(b));
+
+  container.innerHTML = workers.map(w => {
+    const list = groups[w].slice().sort((a,b)=>{
+      const oa = a.orden ?? 999999, ob = b.orden ?? 999999;
+      if (oa !== ob) return oa - ob;
+      return 0;
+    });
+    const ultima = list.length - 1;
+    const rows = list.map((t, idx) => {
+      const statusOpts = Object.keys(STATUS_LABELS).map(s =>
+        `<option value="${s}" ${t.status===s?'selected':''}>${STATUS_LABELS[s]}</option>`).join('');
+      const hasNotes = t.notas && t.notas.trim();
+      return `<div class="task-row">
+        <div class="task-desc">
+          <div class="task-desc-top">
+            <div class="task-arrows">
+              <button class="task-arrow" onclick="moverTarea('${t.id}',-1)" ${idx===0?'disabled':''} title="Subir">▲</button>
+              <button class="task-arrow" onclick="moverTarea('${t.id}',1)" ${idx===ultima?'disabled':''} title="Bajar">▼</button>
+            </div>
+            <div class="task-desc-text">${esc(t.descripcion)}${t.asunto?`<div class="task-asunto"><i class="ti ti-link"></i> ${esc(t.asunto)}</div>`:''}
+              <button class="task-notes-btn ${hasNotes?'has-notes':''}" onclick="toggleTaskNotes('${t.id}')"><i class="ti ti-notes"></i> Notas${hasNotes?' •':''}</button>
+            </div>
+          </div>
+        </div>
+        <div class="task-date" data-label="Asignación">${fmtTaskDate(t.asignacion)}</div>
+        <div class="task-date" data-label="Entrega">${fmtTaskDate(t.entrega)}</div>
+        <div><span class="task-status-badge ${STATUS_CLASS[t.status]||''}">${STATUS_LABELS[t.status]||t.status}</span></div>
+        <div><select class="task-status-select" onchange="updateTaskStatus('${t.id}',this.value)">${statusOpts}</select></div>
+        <div><button class="task-del" onclick="deleteTask('${t.id}')" title="Eliminar">×</button></div>
+        <div class="task-notes-panel" id="notes-panel-${t.id}">
+          <textarea id="notes-ta-${t.id}" placeholder="Escribe aquí las instrucciones detalladas...">${esc(t.notas||'')}</textarea>
+          <button class="task-notes-save" id="notes-save-${t.id}" onclick="saveTaskNotes('${t.id}')">Guardar notas</button>
+        </div>
+      </div>`;
+    }).join('');
+    return `<div class="worker-group">
+      <div class="worker-header"><i class="ti ti-user"></i> ${esc(w)} <span class="worker-count">${list.length} tarea${list.length===1?'':'s'}</span></div>
+      <div class="task-row task-row-head">
+        <div>Tarea</div><div>Asignación</div><div>Entrega</div><div>Estatus</div><div>Cambiar</div><div></div>
+      </div>
+      ${rows}
+    </div>`;
+  }).join('');
+}
+
+// Mueve una tarea arriba (-1) o abajo (+1) dentro de su trabajador
+async function moverTarea(id, delta) {
+  const t = tareas.find(x => x.id === id);
+  if (!t) return;
+  // Lista ordenada del mismo trabajador
+  const list = tareas.filter(x => x.worker === t.worker)
+    .sort((a,b)=>(a.orden??999999)-(b.orden??999999));
+  const i = list.findIndex(x => x.id === id);
+  const j = i + delta;
+  if (i === -1 || j < 0 || j >= list.length) return;
+
+  // Intercambiar y renumerar limpio: 1, 2, 3...
+  [list[i], list[j]] = [list[j], list[i]];
+  list.forEach((x, idx) => { x.orden = idx + 1; });
+
+  renderTasks();  // reflejar de inmediato
+
+  // Guardar solo las dos que cambiaron de posición
+  try {
+    await sbFetch(TASK_TABLE + '?id=eq.' + list[i].id, { method:'PATCH', prefer:'return=minimal', body: JSON.stringify({orden: list[i].orden}) });
+    await sbFetch(TASK_TABLE + '?id=eq.' + list[j].id, { method:'PATCH', prefer:'return=minimal', body: JSON.stringify({orden: list[j].orden}) });
+  } catch(e) { console.error(e); alert('El orden se ve bien aquí, pero no se pudo guardar. Recarga e intenta de nuevo.'); }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  CATEGORÍAS (administración)
+// ══════════════════════════════════════════════════════════════════════════════
+let catColorSel = 'blue';
+let editingCatKey = null;
+
+function openCatModal() {
+  resetCatForm();
+  renderCatList();
+  document.getElementById('cat-overlay').classList.remove('hidden');
+}
+function closeCatModal() {
+  document.getElementById('cat-overlay').classList.add('hidden');
+}
+function resetCatForm() {
+  editingCatKey = null;
+  catColorSel = 'blue';
+  document.getElementById('cat-nombre').value = '';
+  document.getElementById('cat-add-btn').innerHTML = '<i class="ti ti-plus"></i> Crear categoría';
+  document.getElementById('cat-cancel-edit').classList.add('hidden');
+  renderPaleta();
+}
+function renderPaleta() {
+  document.getElementById('cat-paleta').innerHTML = PALETA.map(p =>
+    `<div class="paleta-opt p-${p.color} ${catColorSel===p.color?'sel':''}" onclick="selColor('${p.color}')" title="${p.nombre}">${p.emoji}</div>`
+  ).join('');
+}
+function selColor(c) { catColorSel = c; renderPaleta(); }
+
+function renderCatList() {
+  const cont = document.getElementById('cat-list');
+  const list = allCats();
+  const ultima = list.length - 1;
+  cont.innerHTML = list.map((c, i) => `<div class="cat-list-item">
+      <div class="cat-arrows">
+        <button class="cat-arrow" onclick="moverCategoria('${c.key}',-1)" ${i===0?'disabled':''} title="Subir">▲</button>
+        <button class="cat-arrow" onclick="moverCategoria('${c.key}',1)" ${i===ultima?'disabled':''} title="Bajar">▼</button>
+      </div>
+      <span class="cat-emo">${c.emoji}</span>
+      <span class="cat-nom">${esc(c.label)}</span>
+      ${i < 4 ? '<span class="cat-tag-card" title="Aparece en las tarjetas de arriba">tarjeta</span>' : ''}
+      ${i === ultima ? '<span class="cat-tag-cerrada" title="No cuenta en Total activos">cerrada</span>' : ''}
+      <button class="cat-edit" onclick="editCategoria('${c.key}')" title="Editar"><i class="ti ti-edit"></i></button>
+      <button class="cat-del" onclick="deleteCategoria('${c.key}')" title="Eliminar" ${list.length<=1?'disabled':''}>×</button>
+    </div>`).join('');
+}
+
+// Mueve una categoría arriba (-1) o abajo (+1) y guarda el nuevo orden
+async function moverCategoria(key, delta) {
+  const list = allCats();
+  const i = list.findIndex(c => c.key === key);
+  const j = i + delta;
+  if (i === -1 || j < 0 || j >= list.length) return;
+
+  // Intercambiar posiciones
+  [list[i], list[j]] = [list[j], list[i]];
+
+  // Reasignar el campo orden de forma limpia: 1, 2, 3...
+  list.forEach((c, idx) => { c.orden = idx + 1; });
+
+  // Reflejar de inmediato en pantalla
+  renderCatList();
+  renderFilterBar();
+  render();
+
+  // Guardar en Supabase
+  try {
+    for (const c of list) {
+      await sbFetch(CAT_TABLE + '?key=eq.' + encodeURIComponent(c.key),
+        { method:'PATCH', prefer:'return=minimal', body: JSON.stringify({orden: c.orden}) });
+    }
+  } catch(e) { console.error(e); alert('El orden se ve bien aquí, pero no se pudo guardar. Recarga e intenta de nuevo.'); }
+}
+
+function editCategoria(key) {
+  const c = getCat(key);
+  editingCatKey = key;
+  catColorSel = c.color || 'blue';
+  document.getElementById('cat-nombre').value = c.label || '';
+  document.getElementById('cat-add-btn').innerHTML = '<i class="ti ti-device-floppy"></i> Guardar cambios';
+  document.getElementById('cat-cancel-edit').classList.remove('hidden');
+  renderPaleta();
+}
+
+async function addCategoria() {
+  const nombre = document.getElementById('cat-nombre').value.trim();
+  if (!nombre) { alert('Escribe el nombre de la categoría.'); return; }
+  const pal = PALETA.find(p=>p.color===catColorSel) || PALETA[2];
+  const btn = document.getElementById('cat-add-btn');
+  btn.disabled = true;
+
+  try {
+    if (editingCatKey) {
+      // ── Editar categoría existente (la key NO cambia, así no se rompen los asuntos) ──
+      const cambios = { label:nombre, short:nombre, emoji:pal.emoji, color:pal.color };
+      await sbFetch(CAT_TABLE + '?key=eq.' + encodeURIComponent(editingCatKey),
+        { method:'PATCH', prefer:'return=minimal', body: JSON.stringify(cambios) });
+      const c = cats.find(x=>x.key===editingCatKey);
+      if (c) Object.assign(c, cambios);
+    } else {
+      // ── Crear categoría nueva ──
+      const key = 'cat_' + nombre.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')
+                    .replace(/[^a-z0-9]+/g,'_').replace(/^_|_$/g,'') + '_' + Date.now().toString(36);
+      const maxOrden = cats.reduce((m,c)=>Math.max(m, c.orden||0), 0);
+      const nueva = { key, label:nombre, short:nombre, emoji:pal.emoji, color:pal.color, orden: maxOrden + 1 };
+      const res = await sbFetch(CAT_TABLE, { method:'POST', body: JSON.stringify(nueva) });
+      cats.push((res && res[0]) ? res[0] : nueva);
+    }
+    resetCatForm();
+    renderCatList();
+    renderFilterBar();
+    renderStatusSelect();
+    render();
+  } catch(e) { console.error(e); alert('Error al guardar la categoría. Intenta de nuevo.'); }
+  btn.disabled = false;
+}
+
+async function deleteCategoria(key) {
+  if (cats.length <= 1) { alert('Debe quedar al menos una categoría.'); return; }
+  const destino = fallbackCat(key);
+  const usados = casos.filter(c=>c.status===key).length;
+  const nomDestino = getCat(destino).label;
+  const msg = usados
+    ? `Hay ${usados} asunto(s) con esta categoría. Si la eliminas, pasarán a "${nomDestino}". ¿Continuar?`
+    : '¿Eliminar esta categoría?';
+  if (!confirm(msg)) return;
+
+  try {
+    if (usados && destino) {
+      for (const c of casos.filter(x=>x.status===key)) {
+        await sbFetch('asuntos?id=eq.'+c.id, { method:'PATCH', prefer:'return=minimal', body: JSON.stringify({status:destino}) });
+        c.status = destino;
+      }
+    }
+    await sbFetch(CAT_TABLE + '?key=eq.' + encodeURIComponent(key), { method:'DELETE', prefer:'return=minimal' });
+    cats = cats.filter(c=>c.key!==key);
+    if (activeFilter === key) activeFilter = 'todos';
+    if (editingCatKey === key) resetCatForm();
+    renderCatList();
+    renderFilterBar();
+    renderStatusSelect();
+    render();
+  } catch(e) { console.error(e); alert('Error al eliminar la categoría.'); }
+}
+
+// ══════════════════════════════════════════════════════════════════════════════
+//  CALENDARIO
+// ══════════════════════════════════════════════════════════════════════════════
+const EV_TABLE = 'eventos';
+let eventos = [];
+let calMes = new Date().getMonth();
+let calAnio = new Date().getFullYear();
+let editingEvId = null;
+
+const TIPOS_EV = ['Audiencia','Audiencia constitucional','Audiencia incidental','Sesión','Desahogo de pruebas','Alegatos','Notificación','Vencimiento de plazo','Comparecencia','Diligencia'];
+// Color sugerido por tipo (solo como valor inicial; el usuario puede cambiarlo)
+const TIPO_COLOR = { 'Audiencia':'red','Audiencia constitucional':'red','Audiencia incidental':'red','Sesión':'blue','Desahogo de pruebas':'amber','Alegatos':'purple','Notificación':'gray','Vencimiento de plazo':'red','Comparecencia':'green','Diligencia':'green' };
+let evColorSel = 'blue';
+
+// El color guardado del evento manda; si no tiene, se usa el sugerido por tipo
+function evColor(e) {
+  if (typeof e === 'string') return TIPO_COLOR[e] || 'blue';   // compat: recibió un tipo
+  return e.color || TIPO_COLOR[e.tipo] || 'blue';
+}
+
+function renderEvPaleta() {
+  const cont = document.getElementById('ev-paleta');
+  if (!cont) return;
+  cont.innerHTML = PALETA.map(p =>
+    `<div class="paleta-opt p-${p.color} ${evColorSel===p.color?'sel':''}" onclick="selEvColor('${p.color}')" title="${p.nombre}">${p.emoji}</div>`
+  ).join('');
+}
+function selEvColor(c) { evColorSel = c; renderEvPaleta(); }
+
+// Al elegir un tipo, sugerir su color (solo si el usuario no lo cambió manualmente)
+function sugerirColorPorTipo() {
+  const tipo = document.getElementById('ev-tipo').value.trim();
+  if (TIPO_COLOR[tipo]) { evColorSel = TIPO_COLOR[tipo]; renderEvPaleta(); }
+}
+
+async function loadEventos() {
+  try {
+    const rows = await sbFetch(EV_TABLE + '?order=fecha.asc,hora.asc');
+    eventos = rows || [];
+  } catch(e) { console.error(e); eventos = []; }
+}
+
+async function openCalendario() {
+  document.getElementById('cal-overlay').classList.remove('hidden');
+  document.getElementById('cal-grid').innerHTML = '<div class="cal-empty" style="grid-column:1/-1">Cargando...</div>';
+  await loadEventos();
+  editingEvId = null;
+  resetEvForm();
+  fillEvDatalists();
+  calMes = new Date().getMonth();
+  calAnio = new Date().getFullYear();
+  renderCalendario();
+}
+function closeCalendario() {
+  document.getElementById('cal-overlay').classList.add('hidden');
+}
+function fillEvDatalists() {
+  document.getElementById('tipo-ev-list').innerHTML = TIPOS_EV.map(t=>`<option value="${t}">`).join('');
+  // Asuntos: muestra el nombre, con el expediente como pista
+  document.getElementById('ev-asunto-list').innerHTML = casos.map(c=>`<option value="${esc(c.nombre)}">${esc(c.exp)}</option>`).join('');
+  // Expedientes: muestra el número, con el nombre como pista
+  document.getElementById('ev-exp-list').innerHTML = casos.map(c=>`<option value="${esc(c.exp)}">${esc(c.nombre)}</option>`).join('');
+}
+
+// Al elegir/escribir el ASUNTO → autocompletar su expediente
+function autoLlenarEvPorAsunto() {
+  const nombre = document.getElementById('ev-asunto').value.trim();
+  const campoExp = document.getElementById('ev-exp');
+  if (!nombre) return;
+  const caso = casos.find(c => (c.nombre||'').toLowerCase() === nombre.toLowerCase());
+  if (caso && caso.exp) campoExp.value = caso.exp;
+}
+
+// Al elegir/escribir el EXPEDIENTE → autocompletar el nombre del asunto
+function autoLlenarEvPorExp() {
+  const exp = document.getElementById('ev-exp').value.trim();
+  const campoAsunto = document.getElementById('ev-asunto');
+  if (!exp) return;
+  const caso = buscarCasoPorExp(exp);   // reutiliza la búsqueda tolerante del monitoreo
+  if (caso && caso.nombre) {
+    campoAsunto.value = caso.nombre;
+    // Normalizar el expediente al formato guardado en el sistema
+    document.getElementById('ev-exp').value = caso.exp;
+  }
+}
+function resetEvForm() {
+  ['ev-tipo','ev-titulo','ev-asunto','ev-exp','ev-fecha','ev-hora','ev-tribunal','ev-lugar'].forEach(id=>{
+    const el = document.getElementById(id); if(el) el.value='';
+  });
+  editingEvId = null;
+  evColorSel = 'blue';
+  renderEvPaleta();
+  const btn = document.getElementById('ev-save-btn');
+  btn.innerHTML = '<i class="ti ti-plus"></i> Agregar';
+}
+
+async function saveEvento() {
+  const tipo = document.getElementById('ev-tipo').value.trim();
+  const titulo = document.getElementById('ev-titulo').value.trim();
+  const asunto = document.getElementById('ev-asunto').value.trim();
+  const fecha = document.getElementById('ev-fecha').value;
+  const hora = document.getElementById('ev-hora').value;
+  const tribunal = document.getElementById('ev-tribunal').value.trim();
+  const lugar = document.getElementById('ev-lugar').value.trim();
+
+  if (!titulo) { alert('Escribe el título del evento.'); return; }
+  if (!fecha) { alert('Elige la fecha del evento.'); return; }
+
+  const exp = document.getElementById('ev-exp').value.trim();
+  const datos = { tipo: tipo||'Audiencia', titulo, asunto, exp, fecha, hora: hora||null, tribunal, lugar, color: evColorSel };
+  const btn = document.getElementById('ev-save-btn');
+  btn.disabled = true;
+  try {
+    if (editingEvId) {
+      await sbFetch(EV_TABLE + '?id=eq.' + editingEvId, { method:'PATCH', prefer:'return=minimal', body: JSON.stringify(datos) });
+      const e = eventos.find(x=>x.id===editingEvId);
+      if (e) Object.assign(e, datos);
+    } else {
+      const res = await sbFetch(EV_TABLE, { method:'POST', body: JSON.stringify(datos) });
+      if (res && res[0]) eventos.push(res[0]);
+    }
+    resetEvForm();
+    renderCalendario();
+  } catch(e) { console.error(e); alert('Error al guardar el evento. Intenta de nuevo.'); }
+  btn.disabled = false;
+}
+
+function editEvento(id) {
+  const e = eventos.find(x=>x.id===id);
+  if (!e) return;
+  editingEvId = id;
+  document.getElementById('ev-tipo').value = e.tipo||'';
+  document.getElementById('ev-titulo').value = e.titulo||'';
+  document.getElementById('ev-asunto').value = e.asunto||'';
+  document.getElementById('ev-exp').value = e.exp||'';
+  document.getElementById('ev-fecha').value = e.fecha||'';
+  document.getElementById('ev-hora').value = e.hora ? e.hora.slice(0,5) : '';
+  document.getElementById('ev-tribunal').value = e.tribunal||'';
+  document.getElementById('ev-lugar').value = e.lugar||'';
+  evColorSel = e.color || TIPO_COLOR[e.tipo] || 'blue';
+  renderEvPaleta();
+  const btn = document.getElementById('ev-save-btn');
+  btn.innerHTML = '<i class="ti ti-device-floppy"></i> Guardar cambios';
+  document.querySelector('.cal-modal').scrollIntoView({behavior:'smooth', block:'start'});
+}
+
+async function deleteEvento(id) {
+  if (!confirm('¿Eliminar este evento?')) return;
+  try {
+    await sbFetch(EV_TABLE + '?id=eq.' + id, { method:'DELETE', prefer:'return=minimal' });
+    eventos = eventos.filter(e=>e.id!==id);
+    if (editingEvId === id) resetEvForm();
+    renderCalendario();
+  } catch(e) { console.error(e); alert('Error al eliminar el evento.'); }
+}
+
+function calPrevMes(){ calMes--; if(calMes<0){calMes=11;calAnio--;} renderCalendario(); }
+function calNextMes(){ calMes++; if(calMes>11){calMes=0;calAnio++;} renderCalendario(); }
+function calHoy(){ const d=new Date(); calMes=d.getMonth(); calAnio=d.getFullYear(); renderCalendario(); }
+
+function fmtEvFecha(f) {
+  if(!f) return '';
+  return new Date(f+'T12:00:00').toLocaleDateString('es-MX',{weekday:'short',day:'numeric',month:'short'});
+}
+function fmtEvHora(h) { return h ? h.slice(0,5) : ''; }
+
+function renderCalendario() {
+  // ── Cuadrícula mensual ──
+  const meses = ['enero','febrero','marzo','abril','mayo','junio','julio','agosto','septiembre','octubre','noviembre','diciembre'];
+  document.getElementById('cal-mes-label').textContent = meses[calMes] + ' ' + calAnio;
+
+  const primerDia = new Date(calAnio, calMes, 1).getDay(); // 0=dom
+  const diasMes = new Date(calAnio, calMes+1, 0).getDate();
+  const hoyStr = new Date().toISOString().slice(0,10);
+
+  const dows = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
+  let grid = dows.map(d=>`<div class="cal-dow">${d}</div>`).join('');
+
+  for (let i=0; i<primerDia; i++) grid += '<div class="cal-day empty"></div>';
+
+  for (let d=1; d<=diasMes; d++) {
+    const fechaStr = `${calAnio}-${String(calMes+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const evs = eventos.filter(e=>e.fecha===fechaStr);
+    const esHoy = fechaStr===hoyStr;
+    grid += `<div class="cal-day ${esHoy?'hoy':''}">
+      <div class="cal-daynum">${d}</div>
+      ${evs.map(e=>`<div class="cal-ev s-${evColor(e)}" onclick="editEvento('${e.id}')" title="${esc(e.titulo)}${e.hora?' · '+fmtEvHora(e.hora):''}${e.exp?' · '+esc(e.exp):''}${e.asunto?' · '+esc(e.asunto):''}">${e.hora?fmtEvHora(e.hora)+' ':''}${esc(e.titulo)}</div>`).join('')}
+    </div>`;
+  }
+  document.getElementById('cal-grid').innerHTML = grid;
+
+  // ── Lista de próximos eventos ──
+  const cont = document.getElementById('cal-list');
+  const futuros = eventos.filter(e=>e.fecha>=hoyStr).sort((a,b)=>(a.fecha+(a.hora||'')).localeCompare(b.fecha+(b.hora||'')));
+  if (!futuros.length) {
+    cont.innerHTML = '<div class="cal-empty">No hay eventos próximos. Agrega el primero arriba.</div>';
+    return;
+  }
+  cont.innerHTML = futuros.map(e=>{
+    // El asunto se muestra junto a su expediente: "Alumbrado Público (A.I. 887/2026)"
+    const asuntoTxt = e.asunto
+      ? (e.exp ? `${e.asunto} (${e.exp})` : e.asunto)
+      : (e.exp || '');
+    const meta = [e.tribunal, e.lugar, asuntoTxt].filter(Boolean).join(' · ');
+    return `<div class="cal-ev-row">
+      <div>
+        <div class="cal-ev-fecha">${fmtEvFecha(e.fecha)}</div>
+        ${e.hora?`<div class="cal-ev-hora"><i class="ti ti-clock"></i> ${fmtEvHora(e.hora)}</div>`:''}
+      </div>
+      <div>
+        <div class="cal-ev-tit">${esc(e.titulo)}</div>
+        ${meta?`<div class="cal-ev-meta">${esc(meta)}</div>`:''}
+      </div>
+      <div><span class="cal-ev-tipo s-${evColor(e)}">${esc(e.tipo||'')}</span></div>
+      <div><button class="cal-ev-btn" onclick="editEvento('${e.id}')" title="Editar / diferir"><i class="ti ti-edit"></i></button></div>
+      <div><button class="cal-ev-btn del" onclick="deleteEvento('${e.id}')" title="Eliminar"><i class="ti ti-trash"></i></button></div>
+    </div>`;
+  }).join('');
+}
+</script>
+<!-- ════════ MONITOREO: vista lectura ════════ -->
+<div class="mon-view-overlay hidden" id="mon-view-overlay" onclick="if(event.target===this)closeMonitoreoView()">
+  <div class="mon-view-modal" id="mon-view-modal"></div>
+</div>
+
+<!-- ════════ MONITOREO: formulario edición ════════ -->
+<datalist id="exp-list"></datalist>
+<div class="mon-overlay hidden" id="mon-edit-overlay" onclick="if(event.target===this)closeMonitoreoEdit()">
+  <div class="mon-modal">
+    <button class="btn-cancel" onclick="closeMonitoreoEdit()" style="float:right;margin-bottom:1rem">✕ Cerrar</button>
+    <h2><i class="ti ti-news"></i> Monitoreo diario</h2>
+    <div class="mon-date" id="mon-form-date"></div>
+    <div id="mon-form-body"></div>
+    <div class="mon-actions">
+      <button class="mon-history-btn" onclick="openHistorial()"><i class="ti ti-history"></i> Ver historial</button>
+      <div style="display:flex;gap:8px">
+        <button class="mon-cancel-btn" onclick="closeMonitoreoEdit()">Cancelar</button>
+        <button class="mon-save-btn" id="mon-save-btn" onclick="saveMonitoreoForm()">Guardar</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ════════ HISTORIAL ════════ -->
+<div class="hist-overlay hidden" id="hist-overlay" onclick="if(event.target===this)closeHistorial()">
+  <div class="hist-modal">
+    <button class="btn-cancel" onclick="closeHistorial()" style="float:right;margin-bottom:1rem">✕ Cerrar</button>
+    <h2><i class="ti ti-history"></i> Historial de monitoreos</h2>
+    <div id="hist-body"></div>
+  </div>
+</div>
+
+<!-- ════════ TASK TRACKER ════════ -->
+<div class="task-overlay hidden" id="task-overlay" onclick="if(event.target===this)closeTaskTracker()">
+  <div class="task-modal">
+    <button class="btn-cancel" onclick="closeTaskTracker()" style="float:right;margin-bottom:1rem">✕ Cerrar</button>
+    <h2><i class="ti ti-checklist"></i> Seguimiento de tareas</h2>
+    <div class="task-sub">Tareas organizadas por trabajador. Todos pueden ver y editar.</div>
+    <div class="task-add-row">
+      <div class="task-add-field" style="flex:1;min-width:140px"><label>Trabajador</label><input type="text" id="t-worker" placeholder="Nombre" list="worker-list"><datalist id="worker-list"></datalist></div>
+      <div class="task-add-field" style="flex:2;min-width:180px"><label>Tarea</label><input type="text" id="t-desc" placeholder="Descripción de la tarea"></div>
+      <div class="task-add-field" style="min-width:150px"><label>Asunto relacionado</label><input type="text" id="t-asunto" placeholder="Elegir o escribir" list="asunto-list"><datalist id="asunto-list"></datalist></div>
+      <div class="task-add-field"><label>Asignación</label><input type="date" id="t-asignacion"></div>
+      <div class="task-add-field"><label>Entrega</label><input type="date" id="t-entrega"></div>
+      <div class="task-add-field"><label>Estatus</label>
+        <select id="t-status">
+          <option value="incompleto">Incompleto</option>
+          <option value="revision">En revisión</option>
+          <option value="completado">Completado</option>
+          <option value="espera">En espera</option>
+        </select>
+      </div>
+      <div class="task-add-field" style="flex:2;min-width:200px"><label>Notas / instrucciones (opcional)</label><input type="text" id="t-notas" placeholder="Instrucciones detalladas para el operador"></div>
+      <button class="task-add-btn" onclick="addTask()"><i class="ti ti-plus"></i> Agregar</button>
+    </div>
+    <div id="task-groups"></div>
+  </div>
+</div>
+
+<!-- ════════ CATEGORÍAS ════════ -->
+<div class="cat-overlay hidden" id="cat-overlay" onclick="if(event.target===this)closeCatModal()">
+  <div class="cat-modal">
+    <button class="btn-cancel" onclick="closeCatModal()" style="float:right;margin-bottom:1rem">✕ Cerrar</button>
+    <h2><i class="ti ti-tags"></i> Categorías</h2>
+    <div class="cat-sub">Usa ▲▼ para reordenar. Las primeras 4 aparecen como tarjetas arriba; la última no cuenta en "Total activos".</div>
+    <div class="cat-add-box">
+      <label>Nombre de la categoría</label>
+      <input type="text" id="cat-nombre" placeholder="Ej. Recursos de queja">
+      <label>Color</label>
+      <div class="paleta" id="cat-paleta"></div>
+      <button class="cat-add-btn" id="cat-add-btn" onclick="addCategoria()"><i class="ti ti-plus"></i> Crear categoría</button>
+      <button class="cat-cancel-btn hidden" id="cat-cancel-edit" onclick="resetCatForm()">Cancelar edición</button>
+    </div>
+    <div id="cat-list"></div>
+  </div>
+</div>
+
+<!-- ════════ CALENDARIO ════════ -->
+<div class="cal-overlay hidden" id="cal-overlay" onclick="if(event.target===this)closeCalendario()">
+  <div class="cal-modal">
+    <button class="btn-cancel" onclick="closeCalendario()" style="float:right;margin-bottom:1rem">✕ Cerrar</button>
+    <h2><i class="ti ti-calendar"></i> Calendario</h2>
+    <div class="cal-sub">Audiencias, sesiones, desahogo de pruebas y demás fechas clave.</div>
+    <div class="cal-add-row">
+      <div class="cal-f" style="min-width:150px"><label>Tipo de evento</label>
+        <input type="text" id="ev-tipo" placeholder="Elegir o escribir" list="tipo-ev-list" onchange="sugerirColorPorTipo()">
+        <datalist id="tipo-ev-list"></datalist>
+      </div>
+      <div class="cal-f" style="flex:2;min-width:170px"><label>Título / descripción *</label><input type="text" id="ev-titulo" placeholder="Ej. Audiencia constitucional"></div>
+      <div class="cal-f" style="min-width:150px"><label>Asunto relacionado</label><input type="text" id="ev-asunto" placeholder="Opcional" list="ev-asunto-list" onchange="autoLlenarEvPorAsunto()" onblur="autoLlenarEvPorAsunto()"><datalist id="ev-asunto-list"></datalist></div>
+      <div class="cal-f" style="min-width:120px"><label>Núm. expediente</label><input type="text" id="ev-exp" placeholder="Se llena solo" list="ev-exp-list" onchange="autoLlenarEvPorExp()" onblur="autoLlenarEvPorExp()"><datalist id="ev-exp-list"></datalist></div>
+      <div class="cal-f"><label>Fecha *</label><input type="date" id="ev-fecha"></div>
+      <div class="cal-f"><label>Hora</label><input type="time" id="ev-hora"></div>
+      <div class="cal-f" style="min-width:140px"><label>Tribunal / juzgado</label><input type="text" id="ev-tribunal" placeholder="Opcional"></div>
+      <div class="cal-f" style="min-width:130px"><label>Lugar</label><input type="text" id="ev-lugar" placeholder="Opcional"></div>
+      <div class="cal-f"><label>Color</label><div class="paleta paleta-sm" id="ev-paleta"></div></div>
+      <button class="cal-add-btn" id="ev-save-btn" onclick="saveEvento()"><i class="ti ti-plus"></i> Agregar</button>
+    </div>
+    <div class="cal-nav">
+      <button onclick="calPrevMes()"><i class="ti ti-chevron-left"></i></button>
+      <span class="cal-mes" id="cal-mes-label"></span>
+      <button onclick="calNextMes()"><i class="ti ti-chevron-right"></i></button>
+      <button onclick="calHoy()" style="font-size:12px">Hoy</button>
+    </div>
+    <div class="cal-grid" id="cal-grid"></div>
+    <div class="cal-list-title"><i class="ti ti-list"></i> Próximos eventos</div>
+    <div id="cal-list"></div>
+  </div>
+</div>
+
+</body>
+</html>
