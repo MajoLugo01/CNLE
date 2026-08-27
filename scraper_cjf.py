@@ -39,10 +39,10 @@ warnings.simplefilter("ignore", InsecureRequestWarning)
 # ─────────────────────────────────────────────────────────────────────────────
 #  Configuración
 # ─────────────────────────────────────────────────────────────────────────────
-# SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
-# SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "")
-SUPABASE_URL = 'https://clfoucgxmroqigiedqgn.supabase.co'
-SUPABASE_KEY = 'sb_publishable_sB7bZTStD-DmfTJGC2X26g_1HYI8iUB'
+# Las credenciales SIEMPRE se leen de los Secrets de GitHub.
+# Nunca deben escribirse aquí, porque este archivo es público.
+SUPABASE_URL = os.environ.get("SUPABASE_URL", "").rstrip("/")
+SUPABASE_KEY = os.environ.get("SUPABASE_KEY", "")
 if not SUPABASE_URL or not SUPABASE_KEY:
     print("ERROR: faltan las variables SUPABASE_URL o SUPABASE_KEY.")
     sys.exit(1)
