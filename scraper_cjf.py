@@ -389,7 +389,11 @@ def armar_monitoreo(hoy: str, publicados_hoy: list):
 # ─────────────────────────────────────────────────────────────────────────────
 def main():
     print("Iniciando scraper del CJF…\n")
+    # Diagnóstico: mostrar a qué proyecto de Supabase se está conectando.
+    # (No imprime la key completa, solo el proyecto de la URL.)
+    print(f">>> Conectando a: {SUPABASE_URL}")
     asuntos = obtener_asuntos()
+    print(f">>> {len(asuntos)} asuntos leídos de esa base.\n")
     print(f"{len(asuntos)} asuntos en la base de datos.\n")
 
     # Fecha de hoy en hora de México (el runner de GitHub va en UTC)
