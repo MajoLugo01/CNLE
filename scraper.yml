@@ -1,0 +1,30 @@
+name: Scraper CJF diario
+
+on:
+  schedule:
+    # Todos los días a las 15:00 UTC = 6:00 a.m. hora del centro de México.
+    # El formato es: minuto hora * * *  (siempre en UTC).
+    - cron: "0 15 * * *"
+  # También deja correrlo a mano con un botón desde la pestaña Actions.
+  workflow_dispatch:
+
+jobs:
+  scrape:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el repositorio
+        uses: actions/checkout@v4
+
+      - name: Instalar Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Instalar dependencias
+        run: pip install requests beautifulsoup4
+
+      - name: Correr el scraper
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_KEY: ${{ secrets.SUPABASE_KEY }}
+        run: python scraper_cjf.py

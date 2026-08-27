@@ -6,6 +6,7 @@
 <title>Asuntos CNLE</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.10.0/dist/tabler-icons.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
 <style>
   *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
   :root{
@@ -148,6 +149,20 @@
   .case-panel{display:none;border:0.5px solid var(--border);border-top:none;border-radius:0 0 var(--radius) var(--radius);background:var(--bg);padding:10px 14px;gap:10px;flex-direction:column}
   .case-panel.open{display:flex}
   .panel-row{display:flex;gap:10px;align-items:flex-start;flex-wrap:wrap}
+  .panel-text.vacio{color:var(--text3);font-style:italic;font-size:11px}
+  /* ── Último acuerdo (datos del scraper del CJF) ── */
+  .acuerdo-box{border:0.5px solid var(--blue-border);border-radius:var(--radius);background:var(--blue-bg);margin-bottom:10px;overflow:hidden}
+  .acuerdo-head{display:flex;align-items:center;gap:10px;padding:8px 12px;cursor:pointer;user-select:none;flex-wrap:wrap}
+  .acuerdo-head:hover{opacity:.85}
+  .acuerdo-title{color:var(--blue-text);font-size:12px;display:flex;align-items:center;gap:5px;white-space:nowrap}
+  .acuerdo-title strong{font-weight:700}
+  .acuerdo-meta{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+  .acuerdo-chip{font-size:11px;color:var(--text2);background:var(--bg);border:0.5px solid var(--border);padding:2px 8px;border-radius:20px;display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+  .acuerdo-chip.cuad{color:var(--purple-text);background:var(--purple-bg);border-color:var(--purple-border)}
+  .acuerdo-chev{color:var(--blue-text);font-size:13px;transition:transform .2s;flex-shrink:0}
+  .acuerdo-body{padding:0 12px 12px}
+  .acuerdo-body.hidden{display:none}
+  .acuerdo-text{font-size:12px;color:var(--text);line-height:1.65;white-space:pre-wrap;word-break:break-word;padding:10px 12px;background:var(--bg);border-radius:var(--radius);border:0.5px solid var(--border);max-height:320px;overflow-y:auto}
   .panel-section{flex:1;min-width:200px}
   .panel-label{font-size:11px;font-weight:500;color:var(--text3);text-transform:uppercase;letter-spacing:.04em;margin-bottom:5px;display:flex;align-items:center;gap:5px}
   .panel-text{font-size:12px;color:var(--text2);line-height:1.55;white-space:pre-wrap;word-break:break-word}
@@ -206,6 +221,20 @@
   .task-status-select{padding:3px 6px;border-radius:6px;border:0.5px solid var(--border2);background:var(--bg);color:var(--text);font-family:var(--font);font-size:11px;cursor:pointer}
   .task-del{color:var(--text3);background:none;border:none;cursor:pointer;font-size:15px;padding:2px}
   .task-del:hover{color:var(--red-text)}
+  .task-actions-cell{display:flex;align-items:center;gap:2px}
+  .task-edit{color:var(--text3);background:none;border:none;cursor:pointer;font-size:14px;padding:2px}
+  .task-edit:hover{color:var(--blue-text)}
+  .task-edit-panel{grid-column:1/-1;display:none;padding:12px;margin-top:6px;background:var(--bg2);border-radius:var(--radius);border:0.5px solid var(--border)}
+  .task-edit-panel.open{display:block}
+  .task-edit-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
+  .task-edit-grid label{display:flex;flex-direction:column;gap:3px;font-size:11px;color:var(--text2);font-weight:500}
+  .task-edit-grid input{padding:6px 9px;border-radius:6px;border:0.5px solid var(--border2);background:var(--bg);color:var(--text);font-family:var(--font);font-size:13px}
+  .task-edit-grid input:focus{outline:none;border-color:var(--blue-border)}
+  .task-edit-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:10px}
+  .task-edit-cancel{padding:6px 14px;border-radius:6px;border:0.5px solid var(--border2);background:transparent;color:var(--text2);font-size:12px;cursor:pointer;font-family:var(--font)}
+  .task-edit-cancel:hover{background:var(--bg3)}
+  .task-edit-save{padding:6px 16px;border-radius:6px;border:0.5px solid var(--blue-border);background:var(--blue-bg);color:var(--blue-text);font-size:12px;font-weight:500;cursor:pointer;font-family:var(--font)}
+  .task-edit-save:hover{opacity:.8}
   .task-notes-btn{background:none;border:0.5px solid var(--border2);border-radius:6px;color:var(--text2);cursor:pointer;font-size:11px;padding:3px 8px;font-family:var(--font);display:inline-flex;align-items:center;gap:4px;margin-top:4px}
   .task-notes-btn:hover{background:var(--bg2);color:var(--text)}
   .task-notes-btn.has-notes{border-color:var(--blue-border);color:var(--blue-text);background:var(--blue-bg)}
@@ -519,9 +548,9 @@
 // ══════════════════════════════════════════════════════════════════════════════
 //  ⚙️  CONFIGURACIÓN — rellena estos tres valores tras crear tu proyecto Supabase
 // ══════════════════════════════════════════════════════════════════════════════
-const SUPABASE_URL = 'https://upngbvhdmmaexabbhmzp.supabase.co';
-const SUPABASE_KEY = 'sb_publishable_3vWLPpVW2WLUjsGIvSpTKg_KCHni-DK';
-const APP_PASSWORD = 'Consejo2026';
+const SUPABASE_URL = 'https://clfoucgxmroqigiedqgn.supabase.co';
+const SUPABASE_KEY = 'sb_publishable_sB7bZTStD-DmfTJGC2X26g_1HYI8iUB';
+const APP_PASSWORD = 'IurisRadar';
 
 // ══════════════════════════════════════════════════════════════════════════════
 //  DATOS BASE — se insertan en Supabase la primera vez que alguien inicia sesión
@@ -943,6 +972,24 @@ function togglePanel(id, e) {
   if(row) row.classList.toggle('expanded', isOpen);
 }
 
+function toggleAcuerdo(id, e) {
+  if (e) e.stopPropagation();
+  const body = document.getElementById('acuerdo-' + id);
+  const chev = document.getElementById('achev-' + id);
+  if (!body) return;
+  const abierto = !body.classList.toggle('hidden');
+  if (chev) chev.style.transform = abierto ? 'rotate(180deg)' : '';
+}
+
+// '2026-07-03' -> '3 jul 2026'
+function fmtFechaCorta(f) {
+  if (!f) return '';
+  try {
+    return new Date(f + 'T12:00:00').toLocaleDateString('es-MX',
+      { day:'numeric', month:'short', year:'numeric' });
+  } catch(e) { return f; }
+}
+
 function toggleResumen(id, e) {
   if(e) e.stopPropagation();
   const body = document.getElementById(id);
@@ -1022,7 +1069,8 @@ function render() {
       const link=c.url
         ?'<a class="ext-link" href="'+esc(c.url)+'" target="_blank" onclick="event.stopPropagation()"><i class="ti ti-external-link"></i></a>'
         :'<span style="width:20px;display:inline-block"></span>';
-      const hasPanel = !!(c.operadores || c.nota);
+      const hasAcuerdo = !!(c.fecha_auto || c.sintesis);
+      const hasPanel = true;   // el panel siempre está disponible
       html+='<div class="case-wrap" id="wrap-'+c.id+'">'
         +'<div class="case-row'+(isDone?' checked':'')+'" id="row-'+c.id+'">'
           +'<div class="case-check'+(isDone?' done':'')+'" onclick="toggleCheck(\''+c.id+'\')" title="Marcar revisado"><i class="ti ti-check check-icon"></i></div>'
@@ -1043,15 +1091,33 @@ function render() {
         +'</div>'
         +(hasPanel
           ?'<div class="case-panel" id="panel-'+c.id+'">'
+            +(hasAcuerdo
+              ?'<div class="acuerdo-box">'
+                +'<div class="acuerdo-head" onclick="toggleAcuerdo(\''+c.id+'\',event)">'
+                  +'<span class="acuerdo-title"><i class="ti ti-gavel"></i> <strong>Último acuerdo</strong></span>'
+                  +'<span class="acuerdo-meta">'
+                    +(c.fecha_auto?'<span class="acuerdo-chip"><i class="ti ti-calendar-event"></i> Auto: '+fmtFechaCorta(c.fecha_auto)+'</span>':'')
+                    +(c.fecha_pub?'<span class="acuerdo-chip"><i class="ti ti-news"></i> Publicado: '+fmtFechaCorta(c.fecha_pub)+'</span>':'')
+                    +(c.cuaderno?'<span class="acuerdo-chip cuad"><i class="ti ti-folder"></i> '+esc(c.cuaderno)+'</span>':'')
+                  +'</span>'
+                  +'<i class="ti ti-chevron-down acuerdo-chev" id="achev-'+c.id+'"></i>'
+                +'</div>'
+                +(c.sintesis
+                  ?'<div class="acuerdo-body hidden" id="acuerdo-'+c.id+'"><div class="acuerdo-text">'+esc(c.sintesis)+'</div></div>'
+                  :'')
+              +'</div>'
+              :'')
             +'<div class="panel-row">'
-              +(c.operadores
-                ?'<div class="panel-section"><div class="panel-label"><i class="ti ti-users"></i> Operadores jurisdiccionales</div>'
-                  +'<div class="panel-text operadores-text">'+esc(c.operadores)+'</div></div>'
-                :'')
-              +(c.nota
-                ?'<div class="panel-section"><div class="panel-label resumen-label" onclick="toggleResumen(\'resumen-'+c.id+'\',event)" style="cursor:pointer"><i class="ti ti-notes"></i> <strong>Resumen</strong> <i class="ti ti-chevron-right resumen-chevron" id="chev-'+c.id+'"></i></div>'
-                  +'<div class="resumen-body hidden" id="resumen-'+c.id+'"><div class="panel-text">'+esc(c.nota)+'</div></div></div>'
-                :'')
+              +'<div class="panel-section"><div class="panel-label"><i class="ti ti-users"></i> Operadores jurisdiccionales</div>'
+                +(c.operadores
+                  ?'<div class="panel-text operadores-text">'+esc(c.operadores)+'</div>'
+                  :'<div class="panel-text operadores-text vacio">Sin capturar — usa ✏️ para agregarlos</div>')
+              +'</div>'
+              +'<div class="panel-section"><div class="panel-label resumen-label" onclick="toggleResumen(\'resumen-'+c.id+'\',event)" style="cursor:pointer"><i class="ti ti-notes"></i> <strong>Resumen</strong> <i class="ti ti-chevron-right resumen-chevron" id="chev-'+c.id+'"></i></div>'
+                +'<div class="resumen-body hidden" id="resumen-'+c.id+'"><div class="panel-text'+(c.nota?'':' vacio')+'">'
+                  +(c.nota?esc(c.nota):'Sin resumen — usa ✏️ para agregarlo')
+                +'</div></div>'
+              +'</div>'
             +'</div>'
           +'</div>'
           :''
@@ -1206,14 +1272,14 @@ function renderMonitoreoView(mon, fecha) {
     <div class="mon-view-actions">
       <div style="display:flex;gap:8px;flex-wrap:wrap">
         <button class="mon-edit-btn" onclick="closeMonitoreoView();openMonitoreoEdit()"><i class="ti ti-edit"></i> Editar monitoreo</button>
-        <button class="mon-png-btn" id="mon-png-btn" onclick="exportarMonitoreoPNG()"><i class="ti ti-photo-down"></i> Descargar PNG</button>
+        <button class="mon-png-btn" id="mon-png-btn" onclick="exportarMonitoreoPDF()"><i class="ti ti-file-type-pdf"></i> Descargar PDF</button>
       </div>
       <button class="mon-history-btn" onclick="openHistorial()"><i class="ti ti-history"></i> Ver historial</button>
     </div>`;
 }
 
-// ── Exportar el monitoreo de hoy como PNG ────────────────────────────────────
-async function exportarMonitoreoPNG() {
+// ── Exportar el monitoreo de hoy como PDF ────────────────────────────────────
+async function exportarMonitoreoPDF() {
   const area = document.getElementById('mon-export-area');
   if (!area) return;
   const btn = document.getElementById('mon-png-btn');
@@ -1222,30 +1288,66 @@ async function exportarMonitoreoPNG() {
   btn.disabled = true;
 
   try {
-    // Fondo sólido según el tema actual (transparente se ve mal al pegarlo)
+    // Renderizar el monitoreo a imagen de alta resolución
     const fondo = getComputedStyle(document.body).backgroundColor || '#ffffff';
     const canvas = await html2canvas(area, {
       backgroundColor: fondo,
-      scale: 2,                 // el doble de resolución, se ve nítido
+      scale: 2,
       useCORS: true,
       logging: false,
       windowWidth: area.scrollWidth,
     });
 
+    const imgData = canvas.toDataURL('image/png');
+    const { jsPDF } = window.jspdf;
+
+    // Página tamaño carta vertical (puntos)
+    const pdf = new jsPDF({ orientation: 'portrait', unit: 'pt', format: 'letter' });
+    const pageW = pdf.internal.pageSize.getWidth();
+    const pageH = pdf.internal.pageSize.getHeight();
+    const margin = 24;
+    const usableW = pageW - margin * 2;
+
+    // Escalar la imagen al ancho de la página
+    const imgW = usableW;
+    const imgH = (canvas.height * imgW) / canvas.width;
+
+    // Si el monitoreo es más alto que una página, se parte en varias
+    let restante = imgH;
+    let posY = margin;
+    let sourceY = 0;
+    const pageContentH = pageH - margin * 2;
+
+    if (imgH <= pageContentH) {
+      pdf.addImage(imgData, 'PNG', margin, margin, imgW, imgH);
+    } else {
+      // Cortar la imagen en trozos del alto de una página
+      const ratio = canvas.width / imgW;             // px de canvas por punto pdf
+      const sliceHpx = pageContentH * ratio;         // alto de cada trozo en px
+      let y = 0;
+      let primera = true;
+      while (y < canvas.height) {
+        const slice = document.createElement('canvas');
+        slice.width = canvas.width;
+        slice.height = Math.min(sliceHpx, canvas.height - y);
+        const ctx = slice.getContext('2d');
+        ctx.fillStyle = fondo;
+        ctx.fillRect(0, 0, slice.width, slice.height);
+        ctx.drawImage(canvas, 0, y, canvas.width, slice.height, 0, 0, canvas.width, slice.height);
+        const sliceData = slice.toDataURL('image/png');
+        const sliceHpt = slice.height / ratio;
+        if (!primera) pdf.addPage();
+        pdf.addImage(sliceData, 'PNG', margin, margin, imgW, sliceHpt);
+        primera = false;
+        y += slice.height;
+      }
+    }
+
     const fecha = new Date().toISOString().slice(0,10);
-    canvas.toBlob(blob => {
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `monitoreo-${fecha}.png`;
-      document.body.appendChild(a);
-      a.click();
-      document.body.removeChild(a);
-      URL.revokeObjectURL(url);
-    }, 'image/png');
+    pdf.save(`monitoreo-${fecha}.pdf`);
   } catch(e) {
     console.error(e);
-    alert('No se pudo generar la imagen. Intenta de nuevo.');
+    alert('No se pudo generar el PDF. Intenta de nuevo.');
   }
 
   btn.innerHTML = original;
@@ -1477,6 +1579,39 @@ function autoLlenarPorExp(secKey, uid, exp) {
     }
   }
 
+  // ── Datos traídos por el scraper del CJF (si existen en el asunto) ──
+  // Cuaderno (select)
+  const campoCuad = document.getElementById(uid + '_cuaderno');
+  if (campoCuad && caso.cuaderno && (!a.cuaderno)) {
+    // Solo si el valor existe entre las opciones del select
+    if ([...campoCuad.options].some(o => o.value === caso.cuaderno)) {
+      campoCuad.value = caso.cuaderno;
+      a.cuaderno = caso.cuaderno;
+      llenados.push('cuaderno');
+    }
+  }
+  // Fecha del auto (input date). El scraper guarda en formato ISO aaaa-mm-dd
+  const campoFAuto = document.getElementById(uid + '_fauto');
+  if (campoFAuto && caso.fecha_auto && !campoFAuto.value) {
+    campoFAuto.value = caso.fecha_auto;
+    a.fauto = caso.fecha_auto;
+    llenados.push('fecha del auto');
+  }
+  // Fecha de publicación
+  const campoFPub = document.getElementById(uid + '_fpub');
+  if (campoFPub && caso.fecha_pub && !campoFPub.value) {
+    campoFPub.value = caso.fecha_pub;
+    a.fpub = caso.fecha_pub;
+    llenados.push('fecha de publicación');
+  }
+  // Síntesis (textarea)
+  const campoSint = document.getElementById(uid + '_sintesis');
+  if (campoSint && caso.sintesis && !campoSint.value.trim()) {
+    campoSint.value = caso.sintesis;
+    a.sintesis = caso.sintesis;
+    llenados.push('síntesis');
+  }
+
   if (hint) {
     hint.textContent = llenados.length ? '✓ autocompletado' : '✓ en el sistema';
     hint.className = 'auto-hint ok';
@@ -1699,6 +1834,42 @@ async function deleteTask(id) {
   } catch(e) { console.error(e); alert('Error al eliminar la tarea.'); }
 }
 
+function toggleTaskEdit(id) {
+  const panel = document.getElementById('edit-panel-' + id);
+  if (panel) panel.classList.toggle('open');
+}
+
+async function saveTaskEdit(id) {
+  const desc    = document.getElementById('edit-desc-' + id).value.trim();
+  const asunto  = document.getElementById('edit-asunto-' + id).value.trim();
+  const asig    = document.getElementById('edit-asig-' + id).value;
+  const ent     = document.getElementById('edit-ent-' + id).value;
+  const worker  = document.getElementById('edit-worker-' + id).value.trim();
+
+  if (!desc)   { alert('La tarea no puede quedar vacía.'); return; }
+  if (!worker) { alert('El trabajador no puede quedar vacío.'); return; }
+
+  const cambios = {
+    descripcion: desc,
+    asunto: asunto,
+    asignacion: asig || null,
+    entrega: ent || null,
+    worker: worker,
+  };
+  const btn = document.getElementById('edit-save-' + id);
+  if (btn) { btn.textContent = 'Guardando...'; btn.disabled = true; }
+  try {
+    await sbFetch(TASK_TABLE + '?id=eq.' + id, { method:'PATCH', prefer:'return=minimal', body: JSON.stringify(cambios) });
+    const t = tareas.find(x => x.id === id);
+    if (t) Object.assign(t, cambios);
+    renderTasks();
+    fillDatalists();
+  } catch(e) {
+    console.error(e); alert('Error al guardar los cambios.');
+    if (btn) { btn.textContent = 'Guardar cambios'; btn.disabled = false; }
+  }
+}
+
 function toggleTaskNotes(id) {
   const panel = document.getElementById('notes-panel-' + id);
   if (panel) panel.classList.toggle('open');
@@ -1761,10 +1932,23 @@ function renderTasks() {
         <div class="task-date" data-label="Entrega">${fmtTaskDate(t.entrega)}</div>
         <div><span class="task-status-badge ${STATUS_CLASS[t.status]||''}">${STATUS_LABELS[t.status]||t.status}</span></div>
         <div><select class="task-status-select" onchange="updateTaskStatus('${t.id}',this.value)">${statusOpts}</select></div>
-        <div><button class="task-del" onclick="deleteTask('${t.id}')" title="Eliminar">×</button></div>
+        <div class="task-actions-cell"><button class="task-edit" onclick="toggleTaskEdit('${t.id}')" title="Editar"><i class="ti ti-edit"></i></button><button class="task-del" onclick="deleteTask('${t.id}')" title="Eliminar">×</button></div>
         <div class="task-notes-panel" id="notes-panel-${t.id}">
           <textarea id="notes-ta-${t.id}" placeholder="Escribe aquí las instrucciones detalladas...">${esc(t.notas||'')}</textarea>
           <button class="task-notes-save" id="notes-save-${t.id}" onclick="saveTaskNotes('${t.id}')">Guardar notas</button>
+        </div>
+        <div class="task-edit-panel" id="edit-panel-${t.id}">
+          <div class="task-edit-grid">
+            <label>Tarea<input type="text" id="edit-desc-${t.id}" value="${esc(t.descripcion||'')}"></label>
+            <label>Asunto<input type="text" id="edit-asunto-${t.id}" value="${esc(t.asunto||'')}" list="asunto-list"></label>
+            <label>Asignación<input type="date" id="edit-asig-${t.id}" value="${t.asignacion||''}"></label>
+            <label>Entrega<input type="date" id="edit-ent-${t.id}" value="${t.entrega||''}"></label>
+            <label>Trabajador<input type="text" id="edit-worker-${t.id}" value="${esc(t.worker||'')}" list="worker-list"></label>
+          </div>
+          <div class="task-edit-actions">
+            <button class="task-edit-cancel" onclick="toggleTaskEdit('${t.id}')">Cancelar</button>
+            <button class="task-edit-save" id="edit-save-${t.id}" onclick="saveTaskEdit('${t.id}')">Guardar cambios</button>
+          </div>
         </div>
       </div>`;
     }).join('');
