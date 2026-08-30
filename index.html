@@ -173,6 +173,13 @@
 
   /* Operadores y Resumen */
   .operadores-text{font-size:12px;color:var(--text2);line-height:1.6;white-space:pre-wrap;word-break:break-word;padding:6px 10px;background:var(--bg2);border-radius:var(--radius);border:0.5px solid var(--border)}
+  .asignado-box{margin-top:10px;padding-top:10px;border-top:0.5px solid var(--border)}
+  .asignado-row{display:flex;gap:8px;align-items:center;margin-top:4px}
+  .asignado-input{flex:1;padding:6px 10px;border-radius:6px;border:0.5px solid var(--border2);background:var(--bg);color:var(--text);font-family:var(--font);font-size:13px}
+  .asignado-input:focus{outline:none;border-color:var(--blue-border)}
+  .asignado-save{padding:6px 14px;border-radius:6px;border:0.5px solid var(--blue-border);background:var(--blue-bg);color:var(--blue-text);font-size:12px;font-weight:500;cursor:pointer;font-family:var(--font);white-space:nowrap}
+  .asignado-save:hover{opacity:.8}
+  .asignado-save:disabled{opacity:.6;cursor:wait}
   .resumen-label{user-select:none;transition:color .15s}
   .resumen-label:hover{color:var(--blue-text)}
   .resumen-label strong{font-size:12px;font-weight:700;letter-spacing:.01em}
@@ -183,6 +190,8 @@
 
   /* ── MONITOREO ── */
   .mon-btn{font-size:13px;padding:6px 14px;border-radius:var(--radius);border:0.5px solid var(--amber-border);background:var(--amber-bg);color:var(--amber-text);cursor:pointer;font-family:var(--font);display:flex;align-items:center;gap:5px;transition:opacity .15s}
+  .dc-btn{font-size:13px;padding:6px 14px;border-radius:var(--radius);border:0.5px solid var(--purple-border);background:var(--purple-bg);color:var(--purple-text);cursor:pointer;font-family:var(--font);display:flex;align-items:center;gap:5px;transition:opacity .15s}
+  .dc-btn:hover{opacity:.8}
   .mon-btn:hover{opacity:.8}
   .task-btn{font-size:13px;padding:6px 14px;border-radius:var(--radius);border:0.5px solid var(--blue-border);background:var(--blue-bg);color:var(--blue-text);cursor:pointer;font-family:var(--font);display:flex;align-items:center;gap:5px;transition:opacity .15s}
   .task-btn:hover{opacity:.8}
@@ -467,6 +476,7 @@
       <span class="date-badge" id="today-date"></span>
       <button class="add-btn" onclick="openModal()"><i class="ti ti-plus"></i> Nuevo asunto</button>
       <button class="mon-btn" onclick="openMonitoreoView()"><i class="ti ti-news"></i> Monitoreo diario</button>
+      <button class="dc-btn" onclick="openDoubleCheckView()"><i class="ti ti-checkbox"></i> Double check del día</button>
       <button class="task-btn" onclick="openTaskTracker()"><i class="ti ti-checklist"></i> Tareas</button>
       <button class="cal-btn" onclick="openCalendario()"><i class="ti ti-calendar"></i> Calendario</button>
       <button class="logout-btn" onclick="doLogout()"><i class="ti ti-logout"></i></button>
@@ -981,6 +991,35 @@ function toggleAcuerdo(id, e) {
   if (chev) chev.style.transform = abierto ? 'rotate(180deg)' : '';
 }
 
+// Guarda a quién está asignado un asunto (campo editable en el panel)
+async function saveAsignado(id) {
+  const input = document.getElementById('asig-' + id);
+  if (!input) return;
+  const valor = input.value.trim();
+  const btn = input.nextElementSibling;
+  const original = btn ? btn.textContent : '';
+  if (btn) { btn.textContent = 'Guardando...'; btn.disabled = true; }
+  try {
+    await sbFetch('asuntos?id=eq.' + encodeURIComponent(id),
+      { method:'PATCH', prefer:'return=minimal', body: JSON.stringify({ asignado: valor }) });
+    const c = casos.find(x => x.id === id);
+    if (c) c.asignado = valor;
+    llenarAsignadoDatalist();
+    if (btn) { btn.textContent = '✓ Guardado'; setTimeout(()=>{ btn.textContent = original; btn.disabled = false; }, 1200); }
+  } catch(e) {
+    console.error(e); alert('No se pudo guardar la asignación.');
+    if (btn) { btn.textContent = original; btn.disabled = false; }
+  }
+}
+
+// Llena el datalist con los nombres ya usados (sugerencias)
+function llenarAsignadoDatalist() {
+  const dl = document.getElementById('asignado-list');
+  if (!dl) return;
+  const nombres = [...new Set(casos.map(c => (c.asignado||'').trim()).filter(Boolean))].sort();
+  dl.innerHTML = nombres.map(n => `<option value="${esc(n)}">`).join('');
+}
+
 // '2026-07-03' -> '3 jul 2026'
 function fmtFechaCorta(f) {
   if (!f) return '';
@@ -1119,6 +1158,13 @@ function render() {
                 +'</div></div>'
               +'</div>'
             +'</div>'
+            +'<div class="asignado-box">'
+              +'<div class="panel-label"><i class="ti ti-user-check"></i> Asignado a</div>'
+              +'<div class="asignado-row">'
+                +'<input type="text" class="asignado-input" id="asig-'+c.id+'" list="asignado-list" placeholder="Nombre de la persona" value="'+esc(c.asignado||'')+'">'
+                +'<button class="asignado-save" onclick="saveAsignado(\''+c.id+'\')">Guardar</button>'
+              +'</div>'
+            +'</div>'
           +'</div>'
           :''
         )
@@ -1126,6 +1172,7 @@ function render() {
     });
   });
   list.innerHTML=html;
+  llenarAsignadoDatalist();
 }
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -1140,11 +1187,16 @@ if (sessionStorage.getItem('auth') === '1') {
 // ══════════════════════════════════════════════════════════════════════════════
 //  MONITOREO DIARIO
 // ══════════════════════════════════════════════════════════════════════════════
-const MON_TABLE = 'monitoreo';
+// La tabla activa cambia según se abra "Monitoreo" (con historial) o
+// "Double check del día" (sin historial). Ambas comparten TODO el formulario.
+let MON_TARGET = 'monitoreo';
+function monTable() { return MON_TARGET; }
+// true solo para el monitoreo normal → muestra el botón "Ver historial"
+function monTieneHistorial() { return MON_TARGET === 'monitoreo'; }
 
 async function loadMonitoreoByDate(fecha) {
   try {
-    const rows = await sbFetch(MON_TABLE + '?fecha=eq.' + fecha + '&order=created_at.desc&limit=1');
+    const rows = await sbFetch(monTable() + '?fecha=eq.' + fecha + '&order=created_at.desc&limit=1');
     return (rows && rows.length > 0) ? rows[0] : null;
   } catch(e) { console.error(e); return null; }
 }
@@ -1152,21 +1204,21 @@ async function loadMonitoreoByDate(fecha) {
 async function saveMonitoreo(data) {
   try {
     // Upsert por fecha: borrar existente e insertar nuevo
-    await sbFetch(MON_TABLE + '?fecha=eq.' + data.fecha, { method:'DELETE', prefer:'return=minimal' });
-    await sbFetch(MON_TABLE, { method:'POST', prefer:'return=minimal', body: JSON.stringify(data) });
+    await sbFetch(monTable() + '?fecha=eq.' + data.fecha, { method:'DELETE', prefer:'return=minimal' });
+    await sbFetch(monTable(), { method:'POST', prefer:'return=minimal', body: JSON.stringify(data) });
     return true;
   } catch(e) { console.error(e); return false; }
 }
 
 async function loadAllMonitoreos() {
   try {
-    const rows = await sbFetch(MON_TABLE + '?order=fecha.desc');
+    const rows = await sbFetch(monTable() + '?order=fecha.desc');
     return rows || [];
   } catch(e) { console.error(e); return []; }
 }
 
 // ─── Doble revisión ──────────────────────────────────────────────────────────
-// El nivel se guarda en la columna "revision" de la tabla monitoreo (0, 1 o 2)
+// El nivel se guarda en la columna "revision" de la tabla activa (0, 1 o 2)
 function renderRevControl(fecha, nivel) {
   if (nivel >= 2) {
     return `<div class="rev-done"><i class="ti ti-checks"></i> <span>Doble revisión</span>
@@ -1181,7 +1233,7 @@ function renderRevControl(fecha, nivel) {
 
 async function setRevision(fecha, nivel) {
   try {
-    await sbFetch(MON_TABLE + '?fecha=eq.' + fecha,
+    await sbFetch(monTable() + '?fecha=eq.' + fecha,
       { method:'PATCH', prefer:'return=minimal', body: JSON.stringify({ revision: nivel }) });
     // Recargar y re-renderizar la vista para que se vea el cambio
     const mon = await loadMonitoreoByDate(fecha);
@@ -1204,6 +1256,14 @@ let monIdx = 0;
 
 // ─── Vista de lectura ───────────────────────────────────────────────────────
 async function openMonitoreoView() {
+  MON_TARGET = 'monitoreo';
+  const today = new Date().toISOString().slice(0,10);
+  const mon = await loadMonitoreoByDate(today);
+  renderMonitoreoView(mon, today);
+  document.getElementById('mon-view-overlay').classList.remove('hidden');
+}
+async function openDoubleCheckView() {
+  MON_TARGET = 'doublecheck';
   const today = new Date().toISOString().slice(0,10);
   const mon = await loadMonitoreoByDate(today);
   renderMonitoreoView(mon, today);
@@ -1219,15 +1279,20 @@ function renderMonitoreoView(mon, fecha) {
   const fmtFecha = (d) => d ? new Date(d+'T12:00:00').toLocaleDateString('es-MX',{day:'numeric',month:'long',year:'numeric'}) : '';
   const el = document.getElementById('mon-view-modal');
 
+  const titulo = monTieneHistorial() ? 'Monitoreo diario' : 'Double check del día';
+  const iconTit = monTieneHistorial() ? 'ti-news' : 'ti-checkbox';
+  const btnHist = monTieneHistorial()
+    ? '<button class="mon-history-btn" onclick="openHistorial()"><i class="ti ti-history"></i> Ver historial</button>' : '';
+
   if (!mon) {
     el.innerHTML = `
       <button class="btn-cancel" onclick="closeMonitoreoView()" style="float:right;margin-bottom:1rem">✕ Cerrar</button>
-      <h2><i class="ti ti-news"></i> Monitoreo diario</h2>
+      <h2><i class="ti ${iconTit}"></i> ${titulo}</h2>
       <div class="mon-view-date">${fmtDate(fecha)}</div>
       <div class="nada-msg">Nada publicado hoy.</div>
       <div class="mon-view-actions">
-        <button class="mon-edit-btn" onclick="closeMonitoreoView();openMonitoreoEdit()"><i class="ti ti-edit"></i> Llenar monitoreo</button>
-        <button class="mon-history-btn" onclick="openHistorial()"><i class="ti ti-history"></i> Ver historial</button>
+        <button class="mon-edit-btn" onclick="closeMonitoreoView();openMonitoreoEdit()"><i class="ti ti-edit"></i> Llenar ${monTieneHistorial()?'monitoreo':'double check'}</button>
+        ${btnHist}
       </div>`;
     return;
   }
@@ -1260,7 +1325,7 @@ function renderMonitoreoView(mon, fecha) {
   el.innerHTML = `
     <button class="btn-cancel" onclick="closeMonitoreoView()" style="float:right;margin-bottom:1rem">✕ Cerrar</button>
     <div id="mon-export-area">
-      <h2><i class="ti ti-news"></i> Monitoreo diario ${nivelRev>=2?'<span class="rev-check" title="Revisado por dos personas"><i class="ti ti-checks"></i></span>':(nivelRev===1?'<span class="rev-check partial" title="Revisado por una persona"><i class="ti ti-check"></i></span>':'')}</h2>
+      <h2><i class="ti ${iconTit}"></i> ${titulo} ${nivelRev>=2?'<span class="rev-check" title="Revisado por dos personas"><i class="ti ti-checks"></i></span>':(nivelRev===1?'<span class="rev-check partial" title="Revisado por una persona"><i class="ti ti-check"></i></span>':'')}</h2>
       <div class="mon-view-date">${fmtDate(mon.fecha)}</div>
       ${SECCIONES.map(seccion).join('')}
       <div class="mon-view-section sec-otro"><div class="mon-view-section-header"><i class="ti ti-message-dots"></i> Otro</div><div class="mon-view-body"><div class="mon-view-row"><div class="mon-view-label">Notas</div><div class="mon-view-val">${fmt(data.otro_notas||'')}</div></div></div></div>
@@ -1271,10 +1336,10 @@ function renderMonitoreoView(mon, fecha) {
     </div>
     <div class="mon-view-actions">
       <div style="display:flex;gap:8px;flex-wrap:wrap">
-        <button class="mon-edit-btn" onclick="closeMonitoreoView();openMonitoreoEdit()"><i class="ti ti-edit"></i> Editar monitoreo</button>
+        <button class="mon-edit-btn" onclick="closeMonitoreoView();openMonitoreoEdit()"><i class="ti ti-edit"></i> Editar ${monTieneHistorial()?'monitoreo':'double check'}</button>
         <button class="mon-png-btn" id="mon-png-btn" onclick="exportarMonitoreoPDF()"><i class="ti ti-file-type-pdf"></i> Descargar PDF</button>
       </div>
-      <button class="mon-history-btn" onclick="openHistorial()"><i class="ti ti-history"></i> Ver historial</button>
+      ${btnHist}
     </div>`;
 }
 
@@ -1397,6 +1462,10 @@ async function openMonitoreoEdit() {
 
   fillExpDatalist();
   buildMonitoreoForm(today);
+  // Título y botón de historial según sea monitoreo o double check
+  document.getElementById('mon-form-title').textContent = monTieneHistorial() ? 'Monitoreo diario' : 'Double check del día';
+  document.getElementById('mon-form-icon').className = 'ti ' + (monTieneHistorial() ? 'ti-news' : 'ti-checkbox');
+  document.getElementById('mon-form-hist').style.display = monTieneHistorial() ? '' : 'none';
   document.getElementById('mon-edit-overlay').classList.remove('hidden');
 }
 function closeMonitoreoEdit() {
@@ -1695,7 +1764,10 @@ async function saveMonitoreoForm() {
   btn.textContent = 'Guardar';
   btn.disabled = false;
 
-  if (ok) { closeMonitoreoEdit(); openMonitoreoView(); }
+  if (ok) {
+    closeMonitoreoEdit();
+    if (monTieneHistorial()) openMonitoreoView(); else openDoubleCheckView();
+  }
   else alert('Error al guardar. Intenta de nuevo.');
 }
 
@@ -2358,14 +2430,15 @@ function renderCalendario() {
 
 <!-- ════════ MONITOREO: formulario edición ════════ -->
 <datalist id="exp-list"></datalist>
+<datalist id="asignado-list"></datalist>
 <div class="mon-overlay hidden" id="mon-edit-overlay" onclick="if(event.target===this)closeMonitoreoEdit()">
   <div class="mon-modal">
     <button class="btn-cancel" onclick="closeMonitoreoEdit()" style="float:right;margin-bottom:1rem">✕ Cerrar</button>
-    <h2><i class="ti ti-news"></i> Monitoreo diario</h2>
+    <h2><i class="ti ti-news" id="mon-form-icon"></i> <span id="mon-form-title">Monitoreo diario</span></h2>
     <div class="mon-date" id="mon-form-date"></div>
     <div id="mon-form-body"></div>
     <div class="mon-actions">
-      <button class="mon-history-btn" onclick="openHistorial()"><i class="ti ti-history"></i> Ver historial</button>
+      <button class="mon-history-btn" id="mon-form-hist" onclick="openHistorial()"><i class="ti ti-history"></i> Ver historial</button>
       <div style="display:flex;gap:8px">
         <button class="mon-cancel-btn" onclick="closeMonitoreoEdit()">Cancelar</button>
         <button class="mon-save-btn" id="mon-save-btn" onclick="saveMonitoreoForm()">Guardar</button>

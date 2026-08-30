@@ -278,8 +278,8 @@ def actualizar_asunto(asunto_id: str, datos: dict):
 #  Monitoreo del día
 # ─────────────────────────────────────────────────────────────────────────────
 def obtener_monitoreo(fecha: str):
-    """Devuelve el registro de monitoreo de esa fecha, o None si no existe."""
-    r = requests.get(f"{SUPABASE_URL}/rest/v1/monitoreo",
+    """Devuelve el registro de double-check de esa fecha, o None si no existe."""
+    r = requests.get(f"{SUPABASE_URL}/rest/v1/doublecheck",
                      headers=SB_HEADERS,
                      params={"fecha": f"eq.{fecha}", "select": "*",
                              "order": "created_at.desc", "limit": "1"},
@@ -290,16 +290,16 @@ def obtener_monitoreo(fecha: str):
 
 
 def guardar_monitoreo(fecha: str, data_dict: dict, existe: bool):
-    """Crea o actualiza el monitoreo del día con el diccionario dado."""
+    """Crea o actualiza el double-check del día con el diccionario dado."""
     cuerpo = {"fecha": fecha, "data": json.dumps(data_dict, ensure_ascii=False)}
     if existe:
-        r = requests.patch(f"{SUPABASE_URL}/rest/v1/monitoreo",
+        r = requests.patch(f"{SUPABASE_URL}/rest/v1/doublecheck",
                            headers={**SB_HEADERS, "Prefer": "return=minimal"},
                            params={"fecha": f"eq.{fecha}"},
                            json={"data": cuerpo["data"]},
                            timeout=30)
     else:
-        r = requests.post(f"{SUPABASE_URL}/rest/v1/monitoreo",
+        r = requests.post(f"{SUPABASE_URL}/rest/v1/doublecheck",
                           headers={**SB_HEADERS, "Prefer": "return=minimal"},
                           json=cuerpo, timeout=30)
     r.raise_for_status()
@@ -316,11 +316,11 @@ def armar_monitoreo(hoy: str, publicados_hoy: list):
       · Si no hay monitoreo del día, lo crea.
     """
     if not publicados_hoy:
-        print("\nNingún asunto se publicó hoy: no se toca el monitoreo.")
+        print("\nNingún asunto se publicó hoy: no se toca el double check.")
         return
 
     print(f"\n{len(publicados_hoy)} asunto(s) publicados hoy. "
-          f"Armando el monitoreo…")
+          f"Armando el double check…")
 
     registro = obtener_monitoreo(hoy)
     existe = registro is not None
@@ -331,10 +331,10 @@ def armar_monitoreo(hoy: str, publicados_hoy: list):
                    else registro["data"]
         except Exception:
             data = {}
-        print("  · Ya había monitoreo hoy: solo se agregan los que falten.")
+        print("  · Ya había double check hoy: solo se agregan los que falten.")
     else:
         data = {}
-        print("  · No había monitoreo hoy: se crea uno nuevo.")
+        print("  · No había double check hoy: se crea uno nuevo.")
 
     # Estructura mínima que espera la página
     data.setdefault("scjn_lista", "")
