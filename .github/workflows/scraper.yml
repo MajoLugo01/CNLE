@@ -2,7 +2,10 @@ name: Scraper CJF diario
 
 on:
   schedule:
-    - cron: "0 15 * * *"
+    # Todos los días a las 23:00 UTC = 5:00 p.m. hora del centro de México.
+    # El formato es: minuto hora * * *  (siempre en UTC).
+    - cron: "0 23 * * *"
+  # También deja correrlo a mano con un botón desde la pestaña Actions.
   workflow_dispatch:
 
 jobs:
