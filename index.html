@@ -173,13 +173,16 @@
 
   /* Operadores y Resumen */
   .operadores-text{font-size:12px;color:var(--text2);line-height:1.6;white-space:pre-wrap;word-break:break-word;padding:6px 10px;background:var(--bg2);border-radius:var(--radius);border:0.5px solid var(--border)}
-  .asignado-box{margin-top:10px;padding-top:10px;border-top:0.5px solid var(--border)}
-  .asignado-row{display:flex;gap:8px;align-items:center;margin-top:4px}
-  .asignado-input{flex:1;padding:6px 10px;border-radius:6px;border:0.5px solid var(--border2);background:var(--bg);color:var(--text);font-family:var(--font);font-size:13px}
-  .asignado-input:focus{outline:none;border-color:var(--blue-border)}
-  .asignado-save{padding:6px 14px;border-radius:6px;border:0.5px solid var(--blue-border);background:var(--blue-bg);color:var(--blue-text);font-size:12px;font-weight:500;cursor:pointer;font-family:var(--font);white-space:nowrap}
-  .asignado-save:hover{opacity:.8}
-  .asignado-save:disabled{opacity:.6;cursor:wait}
+  /* Etiqueta de asignado en la lista */
+  .asig-tag{display:inline-flex;align-items:center;gap:3px;font-size:10px;font-weight:600;padding:1px 7px;border-radius:20px;background:var(--bg3);color:var(--text2);border:0.5px solid var(--border2);margin-left:2px;vertical-align:middle}
+  .asig-tag.asig-red{background:var(--red-bg);color:var(--red-text);border-color:var(--red-border)}
+  .asig-tag.asig-amber{background:var(--amber-bg);color:var(--amber-text);border-color:var(--amber-border)}
+  .asig-tag.asig-blue{background:var(--blue-bg);color:var(--blue-text);border-color:var(--blue-border)}
+  .asig-tag.asig-green{background:var(--green-bg);color:var(--green-text);border-color:var(--green-border)}
+  .asig-tag.asig-purple{background:var(--purple-bg);color:var(--purple-text);border-color:var(--purple-border)}
+  .asig-tag.asig-gray{background:var(--gray-bg);color:var(--gray-text);border-color:var(--gray-border)}
+  /* Opción "sin color" en la paleta */
+  .paleta-opt.asig-none{background:var(--bg2);color:var(--text3);font-size:14px}
   .resumen-label{user-select:none;transition:color .15s}
   .resumen-label:hover{color:var(--blue-text)}
   .resumen-label strong{font-size:12px;font-weight:700;letter-spacing:.01em}
@@ -536,6 +539,10 @@
     <div class="field"><label>Carpeta en Google Drive</label><input type="url" id="f-carpeta" placeholder="https://drive.google.com/drive/folders/..."></div>
     <div class="field"><label>Operadores jurisdiccionales</label><textarea id="f-operadores" placeholder="Ej. Magistrado: Juan García&#10;Ponente: María López&#10;Secretario: Pedro Ruiz" style="min-height:70px"></textarea></div>
     <div class="field"><label>Nota / resumen del asunto</label><textarea id="f-nota" placeholder="Escribe aquí el resumen o contexto del asunto..." style="min-height:90px"></textarea></div>
+    <div class="field"><label>Asignado a</label>
+      <input type="text" id="f-asignado" placeholder="Nombre de la persona" list="asignado-list">
+      <div class="paleta paleta-sm" id="f-asig-paleta" style="margin-top:8px"></div>
+    </div>
     <div class="modal-actions">
       <button class="btn-cancel" onclick="closeModal()">Cancelar</button>
       <button class="btn-save" id="modal-save-btn" onclick="saveForm()">Agregar asunto</button>
@@ -880,16 +887,34 @@ function renderTipoSelect() {
   if (actual) sel.value = actual;
 }
 
+// Color seleccionado para el "asignado" en el modal
+let asigColorSel = '';
+
+function renderAsigPaleta() {
+  const cont = document.getElementById('f-asig-paleta');
+  if (!cont) return;
+  // Opción "sin color" + la paleta
+  let html = `<div class="paleta-opt asig-none ${asigColorSel===''?'sel':''}" onclick="selAsigColor('')" title="Sin color">∅</div>`;
+  html += PALETA.map(p =>
+    `<div class="paleta-opt p-${p.color} ${asigColorSel===p.color?'sel':''}" onclick="selAsigColor('${p.color}')" title="${p.nombre}">${p.emoji}</div>`
+  ).join('');
+  cont.innerHTML = html;
+}
+function selAsigColor(c) { asigColorSel = c; renderAsigPaleta(); }
+
 function openModal() {
   editingId = null;
   document.getElementById('modal-heading').textContent = 'Nuevo asunto';
   document.getElementById('modal-icon').className = 'ti ti-file-plus';
   document.getElementById('modal-save-btn').textContent = 'Agregar asunto';
-  ['f-exp','f-nombre','f-circuito','f-obs','f-url','f-carpeta','f-otro-desc','f-operadores','f-nota'].forEach(id => document.getElementById(id).value = '');
+  ['f-exp','f-nombre','f-circuito','f-obs','f-url','f-carpeta','f-otro-desc','f-operadores','f-nota','f-asignado'].forEach(id => document.getElementById(id).value = '');
   renderTipoSelect();
   document.getElementById('f-tipo').value = '';
   document.getElementById('f-status').value = 'cumplimiento';
   document.getElementById('otro-field').classList.add('hidden');
+  asigColorSel = '';
+  renderAsigPaleta();
+  llenarAsignadoDatalist();
   document.getElementById('modal-overlay').classList.remove('hidden');
   document.getElementById('f-exp').focus();
 }
@@ -911,6 +936,10 @@ function openEditModal(id) {
   document.getElementById('f-otro-desc').value= c.otro_desc||'';
   document.getElementById('f-operadores').value= c.operadores||'';
   document.getElementById('f-nota').value= c.nota||'';
+  document.getElementById('f-asignado').value = c.asignado||'';
+  asigColorSel = c.asignado_color || '';
+  renderAsigPaleta();
+  llenarAsignadoDatalist();
   document.getElementById('otro-field').classList.toggle('hidden', c.status !== 'otro');
   document.getElementById('modal-overlay').classList.remove('hidden');
   document.getElementById('f-exp').focus();
@@ -934,6 +963,8 @@ async function saveForm() {
     otro_desc:  status==='otro' ? document.getElementById('f-otro-desc').value.trim() : '',
     operadores: document.getElementById('f-operadores').value.trim(),
     nota:       document.getElementById('f-nota').value.trim(),
+    asignado:       document.getElementById('f-asignado').value.trim(),
+    asignado_color: asigColorSel,
   };
   if (editingId) {
     const idx = casos.findIndex(x => x.id===editingId);
@@ -989,27 +1020,6 @@ function toggleAcuerdo(id, e) {
   if (!body) return;
   const abierto = !body.classList.toggle('hidden');
   if (chev) chev.style.transform = abierto ? 'rotate(180deg)' : '';
-}
-
-// Guarda a quién está asignado un asunto (campo editable en el panel)
-async function saveAsignado(id) {
-  const input = document.getElementById('asig-' + id);
-  if (!input) return;
-  const valor = input.value.trim();
-  const btn = input.nextElementSibling;
-  const original = btn ? btn.textContent : '';
-  if (btn) { btn.textContent = 'Guardando...'; btn.disabled = true; }
-  try {
-    await sbFetch('asuntos?id=eq.' + encodeURIComponent(id),
-      { method:'PATCH', prefer:'return=minimal', body: JSON.stringify({ asignado: valor }) });
-    const c = casos.find(x => x.id === id);
-    if (c) c.asignado = valor;
-    llenarAsignadoDatalist();
-    if (btn) { btn.textContent = '✓ Guardado'; setTimeout(()=>{ btn.textContent = original; btn.disabled = false; }, 1200); }
-  } catch(e) {
-    console.error(e); alert('No se pudo guardar la asignación.');
-    if (btn) { btn.textContent = original; btn.disabled = false; }
-  }
 }
 
 // Llena el datalist con los nombres ya usados (sugerencias)
@@ -1116,7 +1126,9 @@ function render() {
           +'<div class="case-info" onclick="toggleCheck(\''+c.id+'\')">'
             +'<div class="case-exp">'+esc(c.exp)+'</div>'
             +'<div class="case-name">'+esc(c.nombre)+'</div>'
-            +'<div class="case-circuit">'+esc(c.circuito)+'</div>'
+            +'<div class="case-circuit">'+esc(c.circuito)
+              +(c.asignado?' <span class="asig-tag'+(c.asignado_color?' asig-'+c.asignado_color:'')+'"><i class="ti ti-user"></i> '+esc(c.asignado)+'</span>':'')
+            +'</div>'
           +'</div>'
           +'<span class="status-badge s-'+getCat(c.status).color+'">'+esc(statusLabel(c.status))+'</span>'
           +'<div class="case-obs" title="'+esc(obsText)+'">'+esc(obsText)+'</div>'
@@ -1156,13 +1168,6 @@ function render() {
                 +'<div class="resumen-body hidden" id="resumen-'+c.id+'"><div class="panel-text'+(c.nota?'':' vacio')+'">'
                   +(c.nota?esc(c.nota):'Sin resumen — usa ✏️ para agregarlo')
                 +'</div></div>'
-              +'</div>'
-            +'</div>'
-            +'<div class="asignado-box">'
-              +'<div class="panel-label"><i class="ti ti-user-check"></i> Asignado a</div>'
-              +'<div class="asignado-row">'
-                +'<input type="text" class="asignado-input" id="asig-'+c.id+'" list="asignado-list" placeholder="Nombre de la persona" value="'+esc(c.asignado||'')+'">'
-                +'<button class="asignado-save" onclick="saveAsignado(\''+c.id+'\')">Guardar</button>'
               +'</div>'
             +'</div>'
           +'</div>'
