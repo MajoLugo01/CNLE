@@ -719,7 +719,11 @@ async function loadCategorias() {
 }
 let pendingDeleteId = null;
 let editingId = null;
-const TODAY = new Date().toISOString().slice(0,10);
+// Fecha de "hoy" en hora de México (no en UTC), para que coincida con el scraper.
+function hoyMX() {
+  return new Date().toLocaleDateString('en-CA', { timeZone: 'America/Mexico_City' }); // formato aaaa-mm-dd
+}
+const TODAY = hoyMX();
 const CHECKED_KEY = 'asuntos_checks_' + TODAY;   // se resetea automáticamente cada día
 
 // ══════════════════════════════════════════════════════════════════════════════
@@ -1262,14 +1266,14 @@ let monIdx = 0;
 // ─── Vista de lectura ───────────────────────────────────────────────────────
 async function openMonitoreoView() {
   MON_TARGET = 'monitoreo';
-  const today = new Date().toISOString().slice(0,10);
+  const today = hoyMX();
   const mon = await loadMonitoreoByDate(today);
   renderMonitoreoView(mon, today);
   document.getElementById('mon-view-overlay').classList.remove('hidden');
 }
 async function openDoubleCheckView() {
   MON_TARGET = 'doublecheck';
-  const today = new Date().toISOString().slice(0,10);
+  const today = hoyMX();
   const mon = await loadMonitoreoByDate(today);
   renderMonitoreoView(mon, today);
   document.getElementById('mon-view-overlay').classList.remove('hidden');
@@ -1413,7 +1417,7 @@ async function exportarMonitoreoPDF() {
       }
     }
 
-    const fecha = new Date().toISOString().slice(0,10);
+    const fecha = hoyMX();
     pdf.save(`monitoreo-${fecha}.pdf`);
   } catch(e) {
     console.error(e);
@@ -1442,7 +1446,7 @@ function renderResumenView(data) {
 
 // ─── Formulario de edición ──────────────────────────────────────────────────
 async function openMonitoreoEdit() {
-  const today = new Date().toISOString().slice(0,10);
+  const today = hoyMX();
   const mon = await loadMonitoreoByDate(today);
   const data = mon ? (typeof mon.data==='string'?JSON.parse(mon.data):mon.data) : {};
 
@@ -1745,7 +1749,7 @@ function getVal(id) {
 }
 
 async function saveMonitoreoForm() {
-  const today = new Date().toISOString().slice(0,10);
+  const today = hoyMX();
   // Guardar textareas de resumen al estado
   document.querySelectorAll('#resumen-items textarea[data-uid]').forEach(t => { monState.resumen[t.dataset.uid] = t.value; });
 
@@ -1846,7 +1850,7 @@ async function openTaskTracker() {
   document.getElementById('task-groups').innerHTML = '<div class="task-empty">Cargando...</div>';
   await loadTareas();
   // Precargar fecha de asignación con hoy
-  document.getElementById('t-asignacion').value = new Date().toISOString().slice(0,10);
+  document.getElementById('t-asignacion').value = hoyMX();
   fillDatalists();
   renderTasks();
 }
@@ -2381,7 +2385,7 @@ function renderCalendario() {
 
   const primerDia = new Date(calAnio, calMes, 1).getDay(); // 0=dom
   const diasMes = new Date(calAnio, calMes+1, 0).getDate();
-  const hoyStr = new Date().toISOString().slice(0,10);
+  const hoyStr = hoyMX();
 
   const dows = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
   let grid = dows.map(d=>`<div class="cal-dow">${d}</div>`).join('');
