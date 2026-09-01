@@ -26,6 +26,7 @@ import sys
 import time
 import warnings
 from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 from urllib.parse import urlparse, parse_qs
 
 import requests
@@ -396,8 +397,9 @@ def main():
     print(f">>> {len(asuntos)} asuntos leídos de esa base.\n")
     print(f"{len(asuntos)} asuntos en la base de datos.\n")
 
-    # Fecha de hoy en hora de México (el runner de GitHub va en UTC)
-    hoy = (datetime.utcnow() - timedelta(hours=6)).strftime("%Y-%m-%d")
+    # Fecha de hoy en hora de México, usando la zona horaria real
+    # (así coincide exactamente con lo que muestra la página web).
+    hoy = datetime.now(ZoneInfo("America/Mexico_City")).strftime("%Y-%m-%d")
     print(f"Fecha de hoy (hora de México): {hoy}\n")
 
     sesion = requests.Session()
